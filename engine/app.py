@@ -35,7 +35,7 @@ elif os.name == 'nt':
     GT_DIR = Path(os.environ.get('APPDATA', '')) / 'garlic-transfer'
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
-VERSION = '1.52.0'
+VERSION = '1.52.1'
 PORT = int(os.environ.get('SAVEGARAGE_PORT', '7283'))          # 7283 spells SAVE on a phone keypad
 # The UI listens on this computer only unless SAVEGARAGE_HOST says otherwise. SAVEGARAGE_ALLOW lists the client
 # networks that may use the UI and API (default: this computer). The Host and Origin checks below also accept
@@ -3820,6 +3820,36 @@ def xbox_cloud():
         return _XBOX_CLOUD
 
 
+WYSPRIT_STATS = {'t': 0, 'data': None}
+
+
+def wysprit_stats(fresh=False):
+    """Wysprit admin menu: how many times each release file was downloaded, from GitHub's public releases list
+    (one plain GET, no token, nothing about the user). Kept 5 minutes. Downloads, not users: one person can count twice."""
+    if not fresh and WYSPRIT_STATS['data'] and time.time() - WYSPRIT_STATS['t'] < 300:
+        return WYSPRIT_STATS['data']
+    url = 'https://api.github.com/repos/%s/releases?per_page=100' % updater.REPO
+    try:   # curl, as the updater does: the system's certificates, which a bundled Python may not find
+        r = subprocess.run([updater.curl_path(), '-sSfL', '--max-time', '15', '-H', 'Accept: application/vnd.github+json',
+                            '-A', 'WyspritModMenu-admin', url], capture_output=True, timeout=20,
+                           creationflags=0x08000000 if os.name == 'nt' else 0)
+        if r.returncode:
+            raise OSError((r.stderr or b'').decode('utf-8', 'replace').strip() or 'curl %d' % r.returncode)
+        rels = json.loads(r.stdout.decode('utf-8'))
+    except Exception as e:  # noqa: BLE001
+        return {'ok': False, 'error': str(e)[:200], 'repo': updater.REPO}
+    out, total = [], 0
+    for rel in rels if isinstance(rels, list) else []:
+        assets = [{'name': a.get('name', ''), 'count': int(a.get('download_count') or 0)} for a in rel.get('assets', [])
+                  if not str(a.get('name', '')).endswith('.txt')]
+        n = sum(a['count'] for a in assets)
+        total += n
+        out.append({'tag': rel.get('tag_name', ''), 'published': rel.get('published_at', ''), 'downloads': n, 'assets': assets})
+    data = {'ok': True, 'repo': updater.REPO, 'total': total, 'releases': out, 'checked': int(time.time())}
+    WYSPRIT_STATS.update(t=time.time(), data=data)
+    return data
+
+
 def public_state(polling=False):
     with LOCK:
         s = json.loads(json.dumps({k: v for k, v in STATE.items()}))
@@ -4874,6 +4904,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, winfirewall.status(PY))
         if path == '/api/update/notes':                # the latest release's notes, as plain text, for the update prompt
             return self._send(200, UPDATER.notes())
+        if path == '/api/wysprit/stats':               # admin menu: download counts of this repo's releases (public GitHub data)
+            return self._send(200, wysprit_stats(parse_qs(url.query).get('fresh') == ['1']))
         if path == '/api/state':
             LAST_SEEN['t'] = time.time()
             return self._send(200, public_state(polling=parse_qs(url.query).get('verifyBackup') != ['1']))

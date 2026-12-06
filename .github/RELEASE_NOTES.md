@@ -3,6 +3,14 @@ by NotHGM. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage
 
 Éditeur de sauvegardes du mode histoire de GTA VI sur PS5, sans jailbreak.
 
+## Nouveautés de 1.52.1
+
+- Menu admin caché : clique 10 fois de suite sur le logo Wysprit. Il montre les téléchargements de chaque version
+  (chiffres publics de GitHub), l'état de l'appli (PS5, GarlicSaves, sauvegarde ouverte) et un mode test pour ouvrir
+  une sauvegarde déchiffrée sans PS5 ni GarlicSaves.
+- La PS5 et GarlicSaves affichent « Wysprit Mod Menu ». Si tu étais connecté à GarlicSaves avec une ancienne appli,
+  reconnecte-toi pour que le nouveau nom apparaisse.
+
 ## Télécharger
 
 | Ton ordinateur | Fichier |

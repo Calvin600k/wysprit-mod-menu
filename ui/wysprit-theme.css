@@ -54,3 +54,27 @@
 /* the Wysprit notice under the footer credit */
 .wysprit-notice { margin: 0 0 var(--sg-space-2, 8px); color: var(--sg-haze); }
 .wysprit-notice a { color: var(--sg-flamingo); }
+
+/* the hidden admin menu (wysprit-admin.js) */
+dialog.wa { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; padding: 22px 24px;
+  background: var(--sg-surface-1); color: var(--sg-shell); border: 1px solid var(--sg-line-2); border-radius: 16px;
+  box-shadow: var(--sg-elev-3), var(--sg-glow-sunset); }
+dialog.wa::backdrop { background: rgb(4 5 10 / .7); backdrop-filter: blur(3px); }
+.wa-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.wa-head h2 { margin: 0; font-size: 1.35rem; background: var(--sg-sunset); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wa-head .btn { margin-inline-start: auto; }
+.wa-tag { font-size: .78rem; color: var(--sg-smoke); border: 1px solid var(--sg-line-2); border-radius: 99px; padding: 2px 10px; }
+dialog.wa section { border-top: 1px solid var(--sg-line-1); padding-top: 14px; margin-top: 14px; }
+dialog.wa h3 { margin: 0 0 10px; font-size: 1rem; }
+.wa-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wa-mute { color: var(--sg-smoke); font-size: .86rem; line-height: 1.5; margin: 8px 0 0; }
+.wa-ok { color: var(--sg-sign-green-text); } .wa-no { color: var(--sg-sign-red-text); }
+.wa-big { font-size: 1.05rem; margin-bottom: 8px; } .wa-big .wa-num { font-size: 2rem; font-weight: 800; color: var(--sg-flamingo); margin-inline-end: 6px; }
+.wa-num { font-variant-numeric: tabular-nums; text-align: end; }
+.wa-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.wa-table th, .wa-table td { padding: 5px 6px; border-bottom: 1px solid var(--sg-line-1); text-align: start; }
+.wa-table .wa-sub td { color: var(--sg-smoke); font-size: .82rem; padding-inline-start: 18px; }
+.wa-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: .92rem; }
+.wa-dl dt { color: var(--sg-smoke); } .wa-dl dd { margin: 0; }
+.wa-head { flex-wrap: wrap; } .wa-head h2, .wa-tag { white-space: nowrap; }
+.wa-table td:first-child { word-break: break-all; }
