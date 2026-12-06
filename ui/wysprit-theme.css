@@ -1,0 +1,56 @@
+/* Wysprit Mod Menu theme: loaded after tokens.css, it only remaps the design tokens.
+   Graphite surfaces, one electric blue-to-violet light for "act" and "yours", pink for Lucia, lagoon for Jason. */
+:root {
+  --sg-night-950: #07080d;
+  --sg-night-900: #0c0e15;
+  --sg-night-850: #141722;
+  --sg-night-800: #1c2030;
+  --sg-night-750: #262b3e;
+  --sg-night-700: #3a4058;
+
+  --sg-shell: #eef1f8;
+  --sg-haze: #bcc3d6;
+  --sg-smoke: #9aa2b8;
+
+  /* the "act" light: blue -> indigo -> violet (dark ink on top, 6:1 or better) */
+  --sg-vice-magenta: #5b8cff;
+  --sg-coral: #8a7dff;
+  --sg-tangerine: #b57bff;
+  --sg-flamingo: #a9c1ff;
+  --sg-sunset-ink: #060818;
+  --sg-sunset-hi: linear-gradient(var(--sg-sunset-angle), #739dff 0%, #9b8fff 52%, #c38fff 100%);
+
+  --sg-orchid: #ff8fc8;   /* Lucia */
+  --sg-lagoon: #46ded6;   /* Jason */
+
+  --sg-focus: #8fb0ff;
+
+  --sg-sky-dusk: linear-gradient(180deg, #0c0e15 0%, #151a33 40%, #2a2560 70%, #4a3aa0 88%, #6f7dff 100%);
+  --sg-sky-night: linear-gradient(180deg, #07080d 0%, #0e1120 55%, #191b33 100%);
+
+  --sg-glow-sunset: 0 0 0 1px rgb(138 125 255 / .9), 0 0 6px 0 rgb(91 140 255 / .55), 0 0 22px -2px rgb(181 123 255 / .45);
+  --sg-glow-orchid: 0 0 0 1px rgb(255 143 200 / .9), 0 0 6px 0 rgb(255 143 200 / .5), 0 0 20px -2px rgb(255 143 200 / .3);
+  --sg-glow-filter-sunset: drop-shadow(0 0 1.5px rgb(138 125 255 / .9)) drop-shadow(0 0 6px rgb(91 140 255 / .5));
+  --sg-glow-filter-orchid: drop-shadow(0 0 1.5px rgb(255 143 200 / .85)) drop-shadow(0 0 6px rgb(255 143 200 / .45));
+  --sg-glow-horizon: 0 34px 60px -34px rgb(91 140 255 / .55), 0 26px 44px -36px rgb(181 123 255 / .6);
+
+  --sg-elev-1: inset 0 1px 0 rgb(255 255 255 / .05), 0 1px 2px rgb(2 3 8 / .5), 0 8px 20px -6px rgb(2 3 8 / .5);
+  --sg-elev-2: inset 0 1px 0 rgb(255 255 255 / .06), 0 2px 6px rgb(2 3 8 / .45), 0 18px 40px -10px rgb(2 3 8 / .65);
+  --sg-elev-3: inset 0 1px 0 rgb(255 255 255 / .07), 0 6px 14px rgb(2 3 8 / .5), 0 32px 80px -16px rgb(2 3 8 / .75);
+
+  --sg-scrim-start: linear-gradient(90deg, rgb(12 14 21 / .92) 0%, rgb(12 14 21 / .82) 36%, rgb(12 14 21 / .4) 50%, rgb(12 14 21 / 0) 62%);
+  --sg-scrim-end: linear-gradient(270deg, rgb(12 14 21 / .92) 0%, rgb(12 14 21 / .82) 36%, rgb(12 14 21 / .4) 50%, rgb(12 14 21 / 0) 62%);
+  --sg-scrim-bottom: linear-gradient(0deg, rgb(12 14 21 / .96) 0%, rgb(12 14 21 / .86) 26%, rgb(12 14 21 / .4) 56%, rgb(12 14 21 / 0) 78%);
+  --sg-scrim-top: linear-gradient(180deg, rgb(12 14 21 / .72) 0, rgb(12 14 21 / 0) 9rem);
+  --sg-scrim-floor: linear-gradient(0deg, var(--sg-bg) 0%, var(--sg-bg) 12%, rgb(12 14 21 / .55) 26%, rgb(12 14 21 / 0) 40%);
+  --sg-scrim-mast: radial-gradient(52% 150% at var(--sg-start-x) 0%, rgb(12 14 21 / .92) 0%, rgb(12 14 21 / .82) 42%, rgb(12 14 21 / 0) 100%),
+                   linear-gradient(180deg, rgb(12 14 21 / .6) 0%, rgb(12 14 21 / .3) 40%, rgb(12 14 21 / .92) 88%, var(--sg-night-900) 100%);
+  --sg-bar-bg: rgb(20 23 34 / .97);
+}
+
+/* the sun on the step bar: a cool node instead of a warm sun */
+.sun { background: radial-gradient(circle, #ffffff 0 28%, #a9c1ff 46%, var(--sg-coral) 100%) !important; }
+
+/* the Wysprit notice under the footer credit */
+.wysprit-notice { margin: 0 0 var(--sg-space-2, 8px); color: var(--sg-haze); }
+.wysprit-notice a { color: var(--sg-flamingo); }

@@ -1,0 +1,172 @@
+# Credits
+
+Wysprit Mod Menu is made by Calvin600k and Claude (Anthropic). It is a modified version of Save Garage, not the official
+one. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+
+The projects below are included in the app under their own licences.
+
+**Contents:** [Built on](#built-on) · [Art, fonts and icons](#art-fonts-and-icons) · [Licence](#licence)
+
+## Built on
+
+### Projects
+
+| Project | By | Licence | What Save Garage uses |
+|---|---|---|---|
+| **[gta6-save-editor](https://github.com/CoreyLyu76/gta6-save-editor)** | [CoreyLyu76](https://github.com/CoreyLyu76) | GPL-3.0 | Save Garage started from it: the local service, the money editor and the GarlicSaves client. |
+| **[GarlicTransfer](https://github.com/earthonion/GarlicTransfer)** | [earthonion](https://github.com/earthonion) | GPL-3.0 | Save Garage uses its PS5 Data Transfer code and signs in to GarlicSaves the way it does. |
+| **[GTA-VI-61-CheatCodes-Unlocker](https://github.com/Eizovoid/GTA-VI-61-CheatCodes-Unlocker)** | [EizoVoid](https://github.com/Eizovoid) | GPL-3.0 | Save Garage unlocks the 61 story cheats with its list of where the save keeps each one. |
+| **[gta6-ps5-to-victory](https://github.com/Noamb15/gta6-ps5-to-victory)** | [Noamb15](https://github.com/Noamb15) | MIT | Save Garage reads and writes the game's save container with code ported from it, for saves from an Xbox, VIctory and Whiplash. |
+| **[SaveRift native vehicle catalog](https://github.com/Joshhooger/HTOS-web/tree/main/static/gta6-cars/native)** | SaveRift contributors | Apache-2.0 | Stock vehicle part lists and configuration hashes (`engine/garagestock.py`) so added garage cars spawn complete with wheels, tyres, doors and bodywork. |
+| **[Neon Tide](https://github.com/NeonTideVI/neon-tide)** | [NeonTideVI](https://github.com/NeonTideVI) | GPL-3.0-or-later | Base wear-row findings, shared community vehicle part lists for `garage_seen` models absent from the native catalog and `garagedata.DONORS`, and the police look: the patrol Tempesta's and '19 Buffalo's part lists, the rows of a game-made Tempesta and the record number in bytes 24-25 (`engine/garagepolice.py`). |
+| **[gta6-hash-database](https://github.com/NotHGM/gta6-hash-database)** | [NotHGM](https://github.com/NotHGM) | MIT | The clothing data (`engine/garmentdata.py`) names garments by hashing over the game's model file names it lists, and links each garment to its model. |
+
+In detail:
+
+- **gta6-save-editor:** Save Garage started from its version 0.2.0: the local service, the money editor
+  (`engine/money.py`) and the GarlicSaves client (`engine/garlic.py`).
+- **GarlicTransfer:** the PS5 Data Transfer code in `vendor/poc` comes from its version 0.3.7. See
+  [vendor/README.md](vendor/README.md) for the changes. The GarlicSaves sign-in (`Garlic.sign_in` in
+  `engine/garlic.py`) is adapted from the device authorisation flow of its version 0.4.0 (`electron/device_auth.cjs`):
+  the same two requests and the same pace, rewritten in Python, with stricter checks of every field GarlicSaves
+  answers, the code's own expiry, a slower pace when GarlicSaves asks for one, and its own installation name
+  ("Save Garage").
+- **GTA-VI-61-CheatCodes-Unlocker** (formerly GTA-VI-Early-Cheats): unlocking the 61 story cheats
+  (`engine/cheatdata.py`, `challenges.apply_cheats`) uses its mapping of each cheat to its unlock entry, challenge
+  tracker and button sequence (cheats.csv at commit 69df6155), and its finding that the story unlock marker lets the
+  cheats be used before the story ends. EizoVoid tested the unlock on a PS5.
+- **gta6-ps5-to-victory:** the experimental Xbox Series save support (`engine/xboxsave.py`) ports its code for the
+  game's ASAV save container (`src/asav.rs` and `src/victory.rs` at commit a930de4): the header and its checksum, the
+  integrity trailer, the LZ4 block decoder, the conversion between the PS5 and Xbox versions of a save and the Xbox
+  "Save Game Header". The MIT licence's notice is at the top of `engine/xboxsave.py`. The rest of the module (the
+  checks and error codes, the LZ4 packer, SHA-256 from a given state, the key-file reading and the API) is Save
+  Garage's own. The experimental saves from VIctory and Whiplash (`engine/platforms.py`) write a slot's files ("0",
+  the "Save Game Header" as "1", and the "manifest") the way its `src/victory.rs` does.
+- **SaveRift native vehicle catalog:** `engine/garagestock.py` uses the Apache-2.0 indexed native vehicle part lists and
+  configuration hashes published by SaveRift contributors (`native-catalog.mjs` and `landstalker-xl.mjs` in
+  `Joshhooger/HTOS-web/static/gta6-cars/native`; no player saves or saved donor records) to build complete garage-form
+  vehicle records when adding vehicles in `engine/garage.py`.
+- **Neon Tide:** `engine/garage.py` and `engine/garagestock.py` build on its GPL-3.0-or-later vehicle registration,
+  base wear-row, `VehicleBitSets` (`48`) and omitted-part (`0xbcd8a25f`) findings, plus shared community vehicle part
+  lists (`neon-save-editor/src/builds.rs`) for `garage_seen` models absent from both the SaveRift native catalog and
+  `garagedata.DONORS`. Only part-hash, configuration and preset hashes are kept, never account or console data.
+  Since 1.44.2 Save Garage no longer writes the registration row or `VehicleBitSets` 48 for added cars: the owner's
+  game-written saves show neither on a car the game sold, registered or gave (see RED TAG in `engine/garage.py`).
+  `engine/garagepolice.py` adapts its police look (Neon Tide 0.5.17 and 0.5.18, commit a0e5b85): the part lists of a
+  patrol Tempesta and a patrol '19 Buffalo (`builds.rs` `POLICE`), the rows under a game-made Tempesta (`MOD_ROWS`),
+  its list of models with a police spec (`vehicles.rs` `SERVICE`), the `vehiclespec_<model>_police_spec_item` naming
+  that identifies `0x4e72e665` as the police Gauntlet Hellfire, and the way it numbers a built record (bytes 24-25).
+  Its code was read, never run.
+- **gta6-hash-database:** `tools/gen_garmentdata.py` reads the drawable (3D model file) names in its
+  `data/community/hashes_*.tsv` to find garment names by hashing. The names it found are bundled in
+  `engine/garmentdata.py` (from commit ea9a3ac),
+  with the MIT licence's notice at its top.
+  Since 1.49.0, 27 garment, hair and costume-piece names it holds that Save Garage had no name for are in
+  `engine/outfitdata.py` (`NAMES`), for the readable names (`engine/garmentnames.py`).
+
+### Services and libraries
+
+| Name | What it is | What it does for Save Garage |
+|---|---|---|
+| **[GarlicSaves](https://garlicsaves.com)** | Online service | Decrypts and re-encrypts saves and derives Data Transfer keys. Save Garage signs in to it with your own GarlicSaves account and sends the worker key GarlicSaves gives that sign-in. |
+| **[GTA VI Explorer](https://six.mics.dev)** | Fan website about the game's files, by Mic Scripts | Its data for the game's own outfits gave the model, colour and hash of unnamed costume pieces (`docs/outfit-notes.md`). Two names were found via the site and checked with joaat: the internal name of Jason's board shorts `c04b24aa` (`engine/outfitdata.py`) and the model of Lucia's Chapter 2 waves hair, `hairlob_fr1_016_wavy_l07` (`engine/storyhair.py`); it also showed the model family of the Senator mask `19755ec5`. Since 1.51.0, the Teleport map can show its world3d city models (the game's most distant level of detail, `slod4`) from the Save Garage assets, repacked there with their pictures inside each file; none of them is bundled. Save Garage no longer links to its pages or loads its 3D models: every other 3D view uses Save Garage's own models. |
+| **[GTA Fits](https://gtafits.com)** | Fan website about the game's clothes | Its pictures, named by garment hash, showed which garments exist as items and what colour they are (`docs/outfit-notes.md`). Nothing from it is bundled. |
+| **[meshoptimizer](https://github.com/zeux/meshoptimizer)** 1.1.1 | Mesh compression library by Arseny Kapoulkine, MIT License (`ui/vendor/meshoptimizer/LICENSE.md`) | Its decoder, `meshopt_decoder.mjs`, unmodified in `ui/vendor/meshoptimizer` (npm `meshoptimizer@1.1.1`, integrity `sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==`), unpacks the Save Garage 3D assets the Garage's 3D editor shows. |
+| **[psutil](https://github.com/giampaolo/psutil)** | Python library by Giampaolo Rodola, BSD 3-Clause License (its licence is in the package) | Finds the IPv6 address of the network adapter a PS5 uses when it asks for IPv6 data. |
+| **[meshoptimizer](https://github.com/zeux/meshoptimizer)** 1.3.0 | Mesh compression library by Arseny Kapoulkine, MIT License (`ui/vendor/meshoptimizer/LICENSE.md`) | Its plain-JavaScript reference decoder (`meshopt_decoder_reference.js`, by Jasper St. Pierre, unmodified, npm `meshoptimizer@1.3.0`) reads the Save Garage 3D models' EXT_meshopt_compression in the Wardrobe's 3D outfit view, without WASM or a worker. |
+| **[three.js](https://threejs.org)** 0.170.0 | JavaScript 3D library by the three.js authors, MIT License (`ui/vendor/three/LICENSE`) | Draws the Teleport tab's 3D map, View in 3D and the Wardrobe's 3D outfits: its core, `OrbitControls`, `GLTFLoader`, `BufferGeometryUtils`, `RoomEnvironment` (the image-based light, made on the page) and `LineSegments2`, `LineSegmentsGeometry` and `LineMaterial` (strand hair), unmodified in `ui/vendor/three` (npm `three@0.170.0`, integrity `sha512-FQK+LEpYc0fBD+J8g6oSEyyNzjp+Q7Ks1C568WWaoMRLW+TkNNWmenWeGgJjV105Gd+p/2ql1ZcjYvNiPZBhuQ==`, checked against the registry). |
+
+## Art, fonts and icons
+
+These are not covered by the GPL, which covers Save Garage's own code and drawings.
+
+| What | Where it comes from | Licence or terms |
+|---|---|---|
+| **GTA VI artwork** (`ui/art`) | [Rockstar Games' GTA VI website](https://www.rockstargames.com/VI), resized | (c) Rockstar Games / Take-Two Interactive, used in a fan-made tool |
+| **Weapon and vehicle pictures** (`ui/art/weapons`, `ui/art/vehicles`) | [GTA Wiki](https://gta.wiki), resized | They show GTA VI and are used as fair use under the wiki's own tag for game images (the wiki's CC BY-NC-SA 3.0 licence covers its text, not these files) |
+| **[Archivo](https://github.com/Omnibus-Type/Archivo)** font | Omnibus-Type | SIL Open Font License 1.1 (`ui/fonts/Archivo-OFL.txt`) |
+| **[Onest](https://fonts.google.com/specimen/Onest)** font | The Onest project authors | SIL Open Font License 1.1 (`ui/fonts/Onest-OFL.txt`) |
+| **[Lucide](https://lucide.dev)** icons | Lucide Icons and contributors | ISC licence (`ui/icons-LICENSE.txt`) |
+| **GitHub mark** | [Simple Icons](https://simpleicons.org) | CC0 |
+| **Teleport map data** (`ui/map`) | Derived from GTA VI's own files (the world height maps, the water, the road graph, the map regions and the navigation mesh) by `tools/gen_teleportmap.py`: height grids, terrain heights, a coastline, the roads, county borders, building boxes, the game's place names and a picture of the map drawn from those heights (no game picture is used) | Game data (c) Rockstar Games / Take-Two Interactive, used in a fan-made tool. Only the numbers and pictures made from it ship; no game file is included |
+
+- **GTA VI artwork and game images are (c) Rockstar Games / Take-Two Interactive**, used in a fan-made tool. Save
+  Garage is not made, approved or endorsed by Rockstar Games or Take-Two Interactive.
+- [`ui/art/CREDITS.md`](ui/art/CREDITS.md) credits every image, with a link to its source and its uploader, and the
+  app shows the same credits in its Credits view.
+- The Save Garage wordmark, the app icon and the gun and ammo icons were drawn for Save Garage. `tools/make_art.py`
+  draws the scene of the README banner; it contains no game assets.
+
+## Licence
+
+Save Garage is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)), with the additional terms
+in [NOTICE](NOTICE). The projects above keep their own licences, as listed with each one.
+
+### Changes in Save Garage
+
+Modified from the projects above, November 2026:
+
+- New ammo and stats editing (`engine/savedit.py`, `engine/statnames.py`) and the matching API.
+- New web interface and artwork (`ui/`, `assets/`, `tools/`).
+- Optional access from other devices on the home network, with a client allow-list.
+- **1.30.0:** signing in to GarlicSaves with your own account, adapted from GarlicTransfer 0.4.0's device
+  authorisation, in place of the shared worker key GarlicSaves has revoked.
+- Renamed and rebranded; new default port 7283; comments translated to English.
+- **1.31.0 to 1.31.2:** sending back to consoles that ask for the newer console information and IPv6 data (1.31.0,
+  GitHub issue #7), ported by HelloMoon-1 (pull request #10) from ImNotTom's findings on a PS5 Pro, and the help that
+  names the network adapter when it has no IPv6 address (1.31.1, pull request #14), and the Windows adapter lookup
+  without psutil with the launchers adding missing packages (1.31.2, pull request #18), both also by HelloMoon-1.
+- **1.32.0:** setting the strength, cardio and focus levels in both places the game keeps them, from ShujiJaeger's
+  finding that the game reads them from ScriptCharacterPhysique (HelloMoon-1/save-garage issue #4).
+- **1.33.0:** the four capacity bars (pull request #22): writing both attribute copies and the stats' points and rank
+  together, and checking on a PS5 that 100 stays after the game saves, from ShujiJaeger.
+- **1.33.0:** the send-back hint when the PS5 reconnects without opening the IPv6 data connection, the Windows firewall
+  guide (docs/transfer-network.md) and trying another link-local address on a retry (pull request #23), by
+  HelloMoon-1.
+- **1.35.0:** unlocking the 61 story cheats (engine and API), with EizoVoid's cheat mapping from
+  GTA-VI-61-CheatCodes-Unlocker.
+- Xbox Series X|S saves, experimental and not tested on an Xbox yet (engine and API): reading, editing and writing the
+  game's save container, and converting a save between the PS5 and Xbox versions, ported in part from Noamb15's
+  gta6-ps5-to-victory.
+- **1.37.0:** saves from other platforms, experimental and not tested there yet: Open a save file takes a save from an
+  Xbox Series (a cloud save download), VIctory or Whiplash as well as a PS5 one, the editor works on it as on any file
+  on this computer, and it goes back for its own platform or another (VIctory's import zip, a Whiplash backup or slot
+  folder, the Xbox files for PC builds, or into a PS5 download's save). The slot files follow Noamb15's
+  gta6-ps5-to-victory.
+- **1.37.0, by HelloMoon-1:** sending back waits for the last files and ends with a clear message when the PS5 stops
+  early (pull request #32), an earlier download can be used again when the saves on the PS5 look unchanged (pull
+  request #33), and a save on this computer opens without the PS5, to edit, export or put back into a save of a PS5
+  download (pull request #34).
+- **1.37.0:** picking shooting-range courses one by one, as spec8320 asked when reporting that gold is written as 4
+  (issue #37).
+- **1.37.0:** fixes from NexusRisen (pull request #38), rewritten for Save Garage: a cash edit changes only that
+  character's cash stat and moves their cash-plus-bank stat with it (the money stats found by name), ammo and cash
+  edits go in before a bank edit that takes rows out, a GarlicSaves outage ends a job with its own message, saving
+  several saves at once needs the sign-in, the job log keeps an error's whole traceback, a save's list of changes
+  survives a restart, putting one save's original back keeps the other saves' edits, the optional tasks percentage is
+  worked out as the game does, and the Save data browser takes no negative offset and keeps a character's capacity bars
+  and running meters read-only.
+- **1.37.0:** the transfer diagnostic, by HelloMoon-1 (pull request #40) from Isaac吃人's investigation of a Japanese
+  PS5: when the PS5 asks for information Save Garage can't supply and then stops before any file arrives, a note under
+  "The PS5 stopped before any file arrived" says so, and Show details names the request.
+- **1.37.0:** ideas rebuilt on Save Garage's own Garage: plates (changing the plate of a car parked in your garages,
+  tested on a PS5; a plate for a car you add isn't working yet), built on NexusRisen's pull request #38 and
+  HelloMoon-1's pull request #41, and "Add a car here" on any free spot and the "parked here" link in the model list,
+  from HelloMoon-1's pull request #41 (not tested on a PS5 yet).
+- **1.37.0, by HelloMoon-1** (pull request #42) and a follow-up: a save ends with the zero bytes the game writes (a
+  zero byte, then 1 to 16 more up to the 16-byte boundary), so a slot no longer becomes unreadable after Garage
+  additions, and files saved on this computer, PS5 file exports and recoveries are padded the same way.
+- **1.37.0:** sending back to a Japan-only PS5 (PS5 Digital Edition 日本語専用), which asks for an account value
+  (registry key 0x8c0) before it takes a save: Save Garage reads the value from the PS5 when downloading and gives it
+  back on send-back. From Houtic's report and logs (issue #43); not tested on a Japan-only PS5 yet.
+- **1.37.0:** Consumables on the Ammo tab, asked for by Cy9oz (issue #44): each character's Adrenaline, Zombix,
+  Cigarettes and Macizo Cigars go up to the most they can carry (3, 5, 40 and 3), one at a time or with "Max all
+  consumables"; tested on a PS5 for Lucia's Adrenaline and Zombix, not yet for Jason's or for the Cigarettes and Macizo
+  Cigars.
+- A new interface design with GTA VI artwork, character cards, skill rings and weapon and vehicle pictures (see
+  [Art, fonts and icons](#art-fonts-and-icons)).
+- **1.38.0:** an experimental "Missed events" control in the Completion tab that re-offers the Chapter 3 "1010 x Grotti
+  Collab" (issue #29), by marking its announcement post read in SocialMediaPostSaveData (entry 89): "Mark the post read"
+  writes the value the forum method uses, "Deliver it to both characters" writes the game's own delivered-and-read
+  value. Reported by eversi1ver, from a GTA forum post. Story mode only; not tested on a PS5 on a save past Chapter 4
+  yet, where the activity normally can no longer be started.
