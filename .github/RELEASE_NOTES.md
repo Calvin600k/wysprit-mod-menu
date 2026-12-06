@@ -3,6 +3,11 @@ by NotHGM. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage
 
 Éditeur de sauvegardes du mode histoire de GTA VI sur PS5, sans jailbreak.
 
+## Nouveautés de 1.53.1
+
+- L'appli s'ouvre de nouveau dans **sa propre fenêtre Wysprit Mod Menu**, avec son icône dans le Dock et la barre des
+  tâches, au lieu du navigateur.
+
 ## Nouveautés de 1.53.0
 
 - **Nouvelle interface** : les étapes dans une barre flottante en bas avec une transition animée, des photos de GTA VI
@@ -10,7 +15,6 @@ by NotHGM. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage
 - **Menu admin protégé par un code** (10 clics sur le logo) : statistiques, historique des envois, mode développeur
   avec une sauvegarde de démonstration pour tester sans PS5.
 - Historique des envois anonyme, avec un avis au premier lancement et la possibilité de refuser.
-- L'appli s'ouvre de nouveau dans le navigateur.
 
 ## Télécharger
 
