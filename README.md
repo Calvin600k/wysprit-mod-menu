@@ -1,3 +1,37 @@
+# Wysprit Mod Menu
+
+**Wysprit Mod Menu is a modified version of Save Garage, not the official one.** It is not made, checked or supported by
+NotHGM. For the official app, its signed releases and its support, go to Save Garage.
+
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+
+What this version changes: the name, logo and app icon (Wysprit Mod Menu), and the colour theme (`ui/wysprit-theme.css`).
+Everything else (the steps, the GarlicSaves sign-in, the PS5 Data Transfer and every editor) is Save Garage 1.52.0.
+Licence: GNU GPL v3 with the additional terms in [NOTICE](NOTICE), which this copy keeps.
+
+## Install
+
+Download from this repository's **Releases** page:
+
+- Mac with Apple silicon (M1 and later): `WyspritModMenu-<version>-macos-apple-silicon.dmg`
+- Mac with an Intel processor: `WyspritModMenu-<version>-macos-intel.dmg`
+- Windows 10 and 11 (64-bit): `WyspritModMenu-<version>-windows-x64-setup.exe`, or the `portable.zip`
+
+The builds are not signed by Apple or Microsoft: on a Mac, open it once from System Settings > Privacy & Security >
+Open Anyway; on Windows, click More info > Run anyway in SmartScreen.
+
+The builds come from `.github/workflows/build.yml`: every push builds them, and a tag such as `v1.52.0` publishes them.
+
+Run it from source on a Mac or Linux:
+
+```sh
+scripts/run_from_source.sh
+```
+
+---
+
+*The original Save Garage README follows.*
+
 <h1 align="center">
   <img src="assets/banner.png" alt="Save Garage: edit your GTA VI story save on PS5. No jailbreak." width="100%">
 </h1>

@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Add the guns a character doesn't have yet, built the way the game writes a gun it gives you (Save Garage feature
+"""Add the guns a character doesn't have yet, built the way the game writes a gun it gives you (Wysprit Mod Menu feature
 module, shown on the Ammo tab).
 
 WHAT IT CHANGES (inventory section d3f59a5e, Lucia's inventory 0 and Jason's inventory 1 only)

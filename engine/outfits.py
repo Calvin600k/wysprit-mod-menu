@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Copy bundled saved outfits into Lucia's and Jason's outfit slots, and clear or replace an outfit slot (Save Garage
+"""Copy bundled saved outfits into Lucia's and Jason's outfit slots, and clear or replace an outfit slot (Wysprit Mod Menu
 feature module, the Wardrobe and gear section's Saved outfits part).
 
 WHERE THEY ARE (PlayerAppearance section 9653b39d)
@@ -29,7 +29,7 @@ LEFTOVERS: A NAME WITH NO GARMENTS (1.50.0)
   Jason's 11 outfit slots and 10 of Lucia's were in use by the count above, yet only one record, Jason's e251a9c6, held
   garments, and his game listed that one outfit. The other 20 were leftovers: bundled outfits' labels (Nudist, Officer
   XXX, Bird in the Hand, Soldier, Get the Chop, Mascot...; Lucia's Stripper and Get the Chop in Jason's slots) with no
-  kits, flag 0, a1205245 among them for both. So Save Garage read every slot as taken (Jason 'over') and offered no room.
+  kits, flag 0, a1205245 among them for both. So Wysprit Mod Menu read every slot as taken (Jason 'over') and offered no room.
   A leftover (no kits, a label other than the game's "Outfit", cbe62f7c) now counts as an empty slot: an add may write
   over it (the whole record replaced, as in an empty slot; not tested on a PS5 yet), it isn't counted towards LIMIT
   and read() lists it as empty, with 'leftover'. A naked outfit the player saved carries "Outfit" (issue #104) and still
@@ -230,7 +230,7 @@ def _layout(t):
                 if slot in OUTFIT_SLOTS and kits and not named:      # a name without garments is a real outfit: a naked one the player saved
                     raise _bad('%s: outfit slot %08x holds garments without a name' % (who, slot))
                 if slot not in OUTFIT_SLOTS and named:
-                    raise _bad('%s: game slot %08x is named (this save uses a slot Save Garage treats as the game\'s own)' % (who, slot))
+                    raise _bad('%s: game slot %08x is named (this save uses a slot Wysprit Mod Menu treats as the game\'s own)' % (who, slot))
                 if not kits and not named and m.group(4) != b'0':   # only a named record may carry the flag (1 is seen, 2-3 reported)
                     raise _bad('%s: slot %08x is empty but its flag is set' % (who, slot))
                 spans[slot] = (ra, rz)

@@ -1,7 +1,7 @@
 """Windows Firewall and pairing (1.52.0): players hit CE-112025-1 ("can't find your other console") when Windows has no
-inbound rule that lets the PS5 reach Save Garage on TCP 1004-1005 and UDP 1006.
+inbound rule that lets the PS5 reach Wysprit Mod Menu on TCP 1004-1005 and UDP 1006.
 
-status() reads, never changes: the inbound rules that cover those ports for Save Garage's program on the Private
+status() reads, never changes: the inbound rules that cover those ports for Wysprit Mod Menu's program on the Private
 profile, the network profiles in use (a Public network gets none of the Private rules), whether the firewall is on for
 the Private profile, and the firewall products Windows Security Center knows about (Avast, Norton and others have their
 own firewalls, which these rules don't reach). It runs one PowerShell command and parses its JSON, so nothing depends on
@@ -9,7 +9,7 @@ the language Windows is in.
 
 allow() adds the two rules, only when the player clicks the button for it: one elevated netsh run (PowerShell's
 Start-Process -Verb RunAs, so Windows shows its UAC prompt) that reads both add commands from a small script file in
-Save Garage's data folder. Cancelling the prompt changes nothing. Afterwards status() is read again, so the page shows
+Wysprit Mod Menu's data folder. Cancelling the prompt changes nothing. Afterwards status() is read again, so the page shows
 what Windows really has. Experimental: not tested on a Windows PC by us yet.
 
 Both take run= (a function like subprocess.run) so the tests can mock Windows."""
@@ -22,8 +22,8 @@ from pathlib import Path
 
 # the two rules, by name: the TCP one has the name the Help's PowerShell command used since 1.37.2, so a player who ran
 # that already has it
-RULE_TCP = 'Save Garage PS5 TCP 1004-1005'
-RULE_UDP = 'Save Garage PS5 UDP 1006'
+RULE_TCP = 'Wysprit Mod Menu PS5 TCP 1004-1005'
+RULE_UDP = 'Wysprit Mod Menu PS5 UDP 1006'
 NEEDED = (('TCP', 1004), ('TCP', 1005), ('UDP', 1006))
 NOWIN = 0x08000000 if os.name == 'nt' else 0      # CREATE_NO_WINDOW
 CANCELLED = 1223                                  # ERROR_CANCELLED: the UAC prompt was answered No
@@ -125,7 +125,7 @@ def status(program=None, run=subprocess.run):
 
 
 def netsh_script(program):
-    """The two add commands, as netsh -f reads them (one per line). program= keeps the rules to Save Garage itself, and
+    """The two add commands, as netsh -f reads them (one per line). program= keeps the rules to Wysprit Mod Menu itself, and
     remoteip=localsubnet to the home network."""
     common = 'dir=in action=allow program="%s" profile=private remoteip=localsubnet enable=yes' % program
     return ('advfirewall firewall add rule name="%s" %s protocol=TCP localport=1004-1005\r\n'

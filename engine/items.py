@@ -1,7 +1,7 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Add items from the item catalogue (itemcatalog.py) to Lucia's or Jason's inventory: clothing and accessories in every
 colour, cosmetics, piercings, hair and tattoos, phone cases and mods, weapons with their editions, weapon parts, camos
-and metal finishes (Save Garage feature module, the Edit step's Wardrobe and gear section).
+and metal finishes (Wysprit Mod Menu feature module, the Edit step's Wardrobe and gear section).
 
 THE CATALOGUE (dev_scratch/gen_itemcatalog.py, from research_scratch/megasave/notes/item-catalogue.tsv)
   Every item seen in the owner's game-written saves, the "100%" save and the mega save (thanks to slaysohard on Discord
@@ -814,7 +814,7 @@ def _remove_verify(old_inv, new_inv, who, del_pos):
 # distinct saves on the development machine: every game-written one has one hair style, one hair colour, one make-up and
 # one nail polish row for Lucia, one facial hair, beard colour and chest hair row for Jason; only edited saves have more).
 # A row at one of them that the catalogue doesn't list stayed behind: the game's own story hair (hairdata, such as
-# Lucia's 'Wavy Ponytail' a6beb8f3 and 'Light Brown' fc48b3fd), item-database cosmetics Save Garage never offers
+# Lucia's 'Wavy Ponytail' a6beb8f3 and 'Light Brown' fc48b3fd), item-database cosmetics Wysprit Mod Menu never offers
 # (gamewardrobeitems.NOT_OFFERED, among them two 'Nails' items), and whatever another tool wrote. So two or more rows at
 # a slot could survive the button, which is the state that sticks the salon. Now every main-list row at these slots
 # under the wardrobe row comes out too, whichever item it is. Tattoos aren't here: a character owns many tattoos in a

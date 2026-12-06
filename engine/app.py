@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 CoreyLyu76 (gta6-save-editor) and NotHGM - GNU GPL v3; NotHGM's parts also carry
 # the additional terms in NOTICE. See LICENSE.
-"""Save Garage local service. The web UI only talks to the /api endpoints here; see docs/API.md."""
+"""Wysprit Mod Menu local service. The web UI only talks to the /api endpoints here; see docs/API.md."""
 import atexit, json, os, sys, subprocess, threading, time, shutil, struct, zipfile, sqlite3, mimetypes, re, traceback, ipaddress, math, secrets, hashlib, queue, filecmp, tempfile
 from functools import lru_cache
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -55,9 +55,9 @@ COOKIE = 'sg_session_%d' % PORT                 # one per port: a browser sends 
 SHELL = os.environ.get('SAVEGARAGE_SHELL', '')
 SHELL = SHELL if re.fullmatch(r'[a-z][a-z-]{0,15}/[0-9][0-9.]{0,15}', SHELL) else ''
 # what a browser without the session cookie gets for a page: an old tab of a desktop app's session, or a copied address
-CLOSED_PAGE = ('<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>Save Garage</title>'
+CLOSED_PAGE = ('<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>Wysprit Mod Menu</title>'
                '<body style="font:16px system-ui,sans-serif;background:#100f27;color:#f8f0e8;margin:3em">'
-               '<h1>This Save Garage page has closed</h1><p>Open Save Garage again from its app.</p></body>').encode('utf-8')
+               '<h1>This Wysprit Mod Menu page has closed</h1><p>Open Wysprit Mod Menu again from its app.</p></body>').encode('utf-8')
 # the page's own file types, named here rather than by the system's MIME table (Windows can map .js to text/plain, which
 # a module script with nosniff refuses)
 STATIC_TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -184,7 +184,7 @@ def crypto_failover(op, phase, error):
     if phase == 'start' and isinstance(refused, DamagedCopy):
         log('GarlicSaves sent back a damaged copy (%s), so %s is decrypting it' % (refused, service))
     elif phase == 'start' and refused is not None:
-        log("GarlicSaves sent back a result that failed Save Garage's check, so %s is doing the %s" % (service, op))
+        log("GarlicSaves sent back a result that failed Wysprit Mod Menu's check, so %s is doing the %s" % (service, op))
     elif phase == 'start' and isinstance(error, garlic.QueueBusy):
         log("GarlicSaves hasn't finished this %s yet (%s), so %s is trying it too; the first good result is used, and "
             "only that one" % (op, error, service))
@@ -215,7 +215,7 @@ def crypto_failover(op, phase, error):
     elif isinstance(refused, DamagedCopy):
         log('%s sent back a damaged copy too (%s)' % (service, refused))
     elif refused is not None:
-        log("%s's result failed Save Garage's check too" % service)
+        log("%s's result failed Wysprit Mod Menu's check too" % service)
     else:
         log("%s couldn't %s it either: %s" % (service, op, str(error)[:200]))
 
@@ -323,7 +323,7 @@ def load_signin():
 UPDATER = updater.Updater(VERSION, updater.detect(ROOT, VERSION, DESKTOP), proxy=G.proxy,
                           busy=lambda: JOB['status'] == 'running', auto=CFG.get('autoUpdate', True) is not False,
                           skip=CFG.get('skipVersion'))
-RESTART = threading.Event()                                 # set by /api/update/restart: main() starts Save Garage again
+RESTART = threading.Event()                                 # set by /api/update/restart: main() starts Wysprit Mod Menu again
 SRV = {'s': None}
 
 STATE = {'console': None, 'paired': False, 'pairingStatus': 'unpaired', 'session': None, 'user': None, 'entryId': None, 'title': None, 'fileCount': 0,
@@ -572,7 +572,7 @@ GARLIC_REFUSED = {'rate_limited': 'garlic_rate_limited', 'key_disabled': 'garlic
 # A save job the worker ran and failed (garlic.JobFailed, from GarlicSaves, the backup service or the PS5 helper) whose
 # message is known gets its own code; any other stays 'internal' with its traceback. 'Cannot finalize the populated CoW
 # image' is the encrypt worker's last step (GarlicTransfer worker.c, chives_ppr_convert_cow): the filled image could not
-# be grown to its size and given its system region on the worker's console. What Save Garage sends is checked for that
+# be grown to its size and given its system region on the worker's console. What Wysprit Mod Menu sends is checked for that
 # step before it goes (encsave.check_cow, enc_cow_layout), so this one is the worker's; nothing was made or changed.
 JOB_FAILED_CODES = (('populated CoW image', 'enc_cow_failed'),)
 
@@ -585,7 +585,7 @@ def job_failed_code(error):
 
 def start_job(kind, fn):
     with LOCK:
-        if JOB['status'] == 'running' or RESTART.is_set():      # nothing new starts while Save Garage restarts
+        if JOB['status'] == 'running' or RESTART.is_set():      # nothing new starts while Wysprit Mod Menu restarts
             raise Fail('busy')
         JOB.update(id=JOB['id'] + 1, kind=kind, status='running', stage='starting', needPower=False, progress=None, error=None, hint=None, accounts=None,
                    wait=None, log=[], slotFile=None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={})
@@ -757,7 +757,7 @@ def sign_out():
 
 
 def garlic_state():
-    """state.garlic for the page (docs/API.md): whether Save Garage is signed in to GarlicSaves, and how a sign-in is
+    """state.garlic for the page (docs/API.md): whether Wysprit Mod Menu is signed in to GarlicSaves, and how a sign-in is
     going. Never the key."""
     with LOCK:
         a, s = ACCOUNT['signin'], dict(SIGNIN)
@@ -887,7 +887,7 @@ def _select_console(c):
             restore_session()
         except Exception as e:
             log('restore skipped: %r' % e)
-        if JOB['status'] != 'running':      # what a recovery cut short by closing Save Garage left
+        if JOB['status'] != 'running':      # what a recovery cut short by closing Wysprit Mod Menu left
             sweep_recoveries(console_dir() / 'sessions')
         (DATA / 'last_console.json').write_text(json.dumps({'host': c['host']}), 'utf-8')
 
@@ -952,7 +952,7 @@ DECRYPT_TRIES = 3                       # decrypts of one slot, in all, before i
 class Unreadable(Exception):
     """A story slot that can't be read: why is 'damaged' (GarlicSaves kept sending back a copy that isn't a save),
     'decrypt' (the decrypt job itself failed on this file, garlic.JobFailed: 'No saves could be decrypted' for an
-    Autosave whose manual saves decrypted fine) or 'layout' (a save, but not laid out the way Save Garage knows).
+    Autosave whose manual saves decrypted fine) or 'layout' (a save, but not laid out the way Wysprit Mod Menu knows).
     backup: Save Garage's backup service was asked for this slot too and sent back a damaged copy as well (1.52.0)."""
 
     def __init__(self, name, why, detail='', backup=False):
@@ -3233,7 +3233,7 @@ def validate_recovery(data, template=None):
 
 def sweep_recoveries(sessions):
     """Take out the working copies (.recovery-*, about 230 MB each) that recoveries cut short left in a console's sessions
-    folder, when Save Garage was closed mid-job. Call it only while no other job runs: one job at a time uses one."""
+    folder, when Wysprit Mod Menu was closed mid-job. Call it only while no other job runs: one job at a time uses one."""
     for leftover in sessions.glob('.recovery-*'):
         if leftover.is_dir() and not leftover.is_symlink():
             try:
@@ -3606,7 +3606,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         raise Fail('upload_incomplete', 'empty manifest')
     env = {'DT_METADATA': str(up / 'generated-metadata.db'), 'DT_ASSETS': str(lib), 'DT_MANIFEST': str(up / 'generated-upload-manifest.json'),
            'DT_UPLOAD_KIND': 'save', 'DT_LOG': str(up / 'dt-source.log'), 'DT_PAIRING_PREFIX': str(prefix_path()), 'DT_EXPECTED_HOST_ID': c['hostId'],
-           'DT_AUTO_POWER': '1', 'DT_PORT': '1004', 'DT_DATA_PORT': '1005', 'DT_DISCOVERY_PORT': '1006', "DT_HOST_NAME": "Save Garage",
+           'DT_AUTO_POWER': '1', 'DT_PORT': '1004', 'DT_DATA_PORT': '1005', 'DT_DISCOVERY_PORT': '1006', "DT_HOST_NAME": "Wysprit Mod Menu",
            'DT_ORACLE_HOST': '127.0.0.1', 'DT_ORACLE_PORT': str(relay().port), 'DT_SYSTEM_VERSION': c['firmware']}
     if MAC:     # a Mac on Wi-Fi often misses the console's search broadcast, so the source announces itself
         env['DT_CONSOLE_IP'] = c['host']
@@ -3660,7 +3660,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             continue
         if not searched and SEARCH_LINE.match(low):     # the first search only: the PS5 looks every few seconds
             searched = True
-            log('The PS5 searched for Save Garage.')
+            log('The PS5 searched for Wysprit Mod Menu.')
         if 'srch' in low or not line:
             continue
         note = transfer_path_note(line)
@@ -3757,7 +3757,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
                         else:
                             log('Replace without deleting: the PS5 downloaded the catalogue and stopped without requesting save files (0 of %d).' % total)
                     elif not unsupported and (catalogue_sent or stat_seen):
-                        # the PS5 read what Save Garage offers and stopped without asking for a file: the PS5's "no data
+                        # the PS5 read what Wysprit Mod Menu offers and stopped without asking for a file: the PS5's "no data
                         # to transfer" (CE-120064-3, exho.service, 1.50.0), which a GTA VI save still on it causes
                         hint_code = 'upload_save_on_ps5'
                         log('The PS5 read the save list%s and stopped before asking for any file (0 of %d): a GTA VI save '
@@ -3881,12 +3881,12 @@ def update_state():
 # ---------------- Xbox-format saves: EXPERIMENTAL, not tested on an Xbox yet (docs/API.md, "Xbox saves") ----------------
 # engine/xboxsave.py reads and writes the game's own save container. The /api/xbox/ endpoints answer this computer only,
 # send nothing anywhere (the one download, the key file, happens only when the user asks for it), and keep their files
-# in the data folder's xbox/ folder. Save Garage has no key values of its own: the user gives them (xbox_install_keys).
+# in the data folder's xbox/ folder. Wysprit Mod Menu has no key values of its own: the user gives them (xbox_install_keys).
 import xboxsave
 
 XBOX_KEEP = 20                                  # imports kept in the data folder; the oldest go first
 XBOX_ID_RE = re.compile(r'[0-9a-f]{24}')
-XBOX_NOTE = '''GTA VI story save in the Xbox Series format, made by Save Garage {version}.
+XBOX_NOTE = '''GTA VI story save in the Xbox Series format, made by Wysprit Mod Menu {version}.
 
 EXPERIMENTAL: NOT TESTED ON AN XBOX. Keep a copy of anything you replace with it.
 
@@ -3938,7 +3938,7 @@ def xbox_install_keys(data):
 
 def xbox_fetch_keys():
     """Only when the user asks on the page: download the published file once (HTTPS, at most 256 KiB, through the proxy
-    Save Garage uses) and keep its values when it is exactly that file. Nothing about the user or the saves goes out."""
+    Wysprit Mod Menu uses) and keep its values when it is exactly that file. Nothing about the user or the saves goes out."""
     try:
         data = updater.Fetcher(G.proxy).get(xboxsave.KEYS_SOURCE_URL, xboxsave.MAX_KEY_FILE, 60, accept='text/plain')
     except updater.UpdateError as e:
@@ -3998,7 +3998,7 @@ def xbox_export_import(iid, jsav=None):
 
 def xbox_export_slot(slot_file):
     """A slot of the PS5 download as an Xbox "Save Game Data" blob: as the game wrote it (its container from chives.dat,
-    converted 1 to 1 and checked against the decrypted copy), or, once Save Garage edited it, the edited JSAV packed
+    converted 1 to 1 and checked against the decrypted copy), or, once Wysprit Mod Menu edited it, the edited JSAV packed
     into a new container that keeps the slot's header."""
     slot = slot_by_file(slot_file) if STATE['session'] else None
     if not slot:
@@ -4038,7 +4038,7 @@ PLATFORM_MODES = {'xbox': ('blobs',), 'victory': ('profile', 'alone', 'folder'),
                   'ps5-file': ('file',), 'ps5-container': ('container',)}
 PLATFORM_NAMES = {'ps5': 'PS5', 'xbox': 'Xbox Series', 'victory': 'VIctory', 'whiplash': 'Whiplash'}
 PLATFORM_README = {
-    'victory': '''GTA VI story save for VIctory, made by Save Garage {version}: {what}.
+    'victory': '''GTA VI story save for VIctory, made by Wysprit Mod Menu {version}: {what}.
 
 EXPERIMENTAL: NOT TESTED ON VICTORY YET. Keep the zip VIctory makes of your saves before an import.
 
@@ -4050,11 +4050,11 @@ EXPERIMENTAL: NOT TESTED ON VICTORY YET. Keep the zip VIctory makes of your save
 4. Open Load Game and load this save ({what}) before you play. The game rewrites its Autosave as you play, and
    loading another save brings back that save's look. Once it is loaded, save to a manual slot.
 
-Save Garage dates an edited save with the time you made it, so it is the newest save the game lists.
+Wysprit Mod Menu dates an edited save with the time you made it, so it is the newest save the game lists.
 
 {keeps}
 ''',
-    'victory-folder': '''GTA VI story save, made by Save Garage {version}: {what}.
+    'victory-folder': '''GTA VI story save, made by Wysprit Mod Menu {version}: {what}.
 
 EXPERIMENTAL: NOT TESTED ON VICTORY OR WHIPLASH YET. Keep a copy of your saves folder first.
 
@@ -4062,7 +4062,7 @@ The zip holds one slot's folder, {folder}, with a newer version (v{n}) than the
 one you have. With the game closed, copy the 7952987A folder in this zip into the game's data folder (the one that holds
 7952987A), and let it merge with the folders there or replace that slot's folder. The game reads the newest version.
 ''',
-    'whiplash': '''GTA VI story save for Whiplash, made by Save Garage {version}: {what}.
+    'whiplash': '''GTA VI story save for Whiplash, made by Wysprit Mod Menu {version}: {what}.
 
 EXPERIMENTAL: NOT TESTED ON WHIPLASH YET.
 
@@ -4074,7 +4074,7 @@ This is your backup of the game's 7952987A folder with that one save changed: {k
 
 A build with VIctory's F1 > IMPORT SAVE can import this zip instead: put it in the Saves folder beside the game.
 ''',
-    'xbox': '''GTA VI story save in the Xbox Series format, made by Save Garage {version}: {what}.
+    'xbox': '''GTA VI story save in the Xbox Series format, made by Wysprit Mod Menu {version}: {what}.
 
 EXPERIMENTAL: NOT TESTED ON AN XBOX.
 
@@ -4320,19 +4320,19 @@ def platform_export(body):
             readme = PLATFORM_README['victory-folder'].format(version=VERSION, what=what, folder=folder,
                                                                n=platforms.folder_version(profile, dest))
             data, summary = platforms.slot_folder_zip(asav, dest, jsav, keys, profile, readme)
-            name = 'Save Garage - %s folder.zip' % dest
+            name = 'Wysprit Mod Menu - %s folder.zip' % dest
         elif target == 'victory':
-            keeps = ('It keeps your other saves and your VIctory profile as they were in the zip you gave Save Garage.'
+            keeps = ('It keeps your other saves and your VIctory profile as they were in the zip you gave Wysprit Mod Menu.'
                      if mode == 'profile' else
                      'It holds only this save: VIctory replaces all your saves with it, and makes a new profile.')
             readme = PLATFORM_README['victory'].format(version=VERSION, what=what, keeps=keeps)
             data, summary = platforms.victory_import(asav, dest, jsav, keys, profile if mode == 'profile' else None, readme)
-            name = 'Save Garage - %s for VIctory.zip' % dest
+            name = 'Wysprit Mod Menu - %s for VIctory.zip' % dest
         else:
             readme = PLATFORM_README['whiplash'].format(version=VERSION, what=what,
                                                          keeps='every other save, your profile and storage stay as they were in it.')
             data, summary = platforms.whiplash_backup(asav, dest, jsav, keys, profile, readme)
-            name = 'Save Garage - %s for Whiplash.zip' % dest
+            name = 'Wysprit Mod Menu - %s for Whiplash.zip' % dest
         summary.update(title=h.title, header='container' if container is not None else 'template' if template is not None else 'made',
                        unchanged=unchanged and dest == src['slot'], time=h.time, dated=fresh)
     root = platform_dir() / 'exports'
@@ -5546,7 +5546,7 @@ def main():
     load_signin()                               # and a config.json holding a sign-in that others could read is made private
     srv = ThreadingHTTPServer((BIND, PORT), H)
     SRV['s'] = srv
-    print('Save Garage running: ' + url, flush=True)
+    print('Wysprit Mod Menu running: ' + url, flush=True)
     if DEV_KEY:
         print('Using the worker key in %s (development and tests only).' % garlic.DEV_KEY_ENV, flush=True)
     if os.environ.get('SAVEGARAGE_LIFELINE') == 'stdin':   # a desktop app owns this service: it ends with the app
@@ -5561,7 +5561,7 @@ def main():
         srv.server_close()
         kill_proc()
         cleanup_session_pairings()
-        print('Save Garage is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
+        print('Wysprit Mod Menu is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
         updater.restart_process(chosen=UPDATER.chosen)
 
 

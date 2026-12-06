@@ -111,7 +111,7 @@ def check_slot(image, top, image_path=None):
     img = out['imageBytes']
     if img is not None and img > out['normalBytes']:
         # an image bigger than the game's own: a re-pack never changes its size, it only makes param.sfo declare it
-        # (allocation_repair); without that, nothing Save Garage does makes it right
+        # (allocation_repair); without that, nothing Wysprit Mod Menu does makes it right
         problems.append({'code': 'oversized', 'fixable': alloc['status'] in ('ok', 'repair')
                          and out['declaredBytes'] is not None})
     out['problems'] = problems

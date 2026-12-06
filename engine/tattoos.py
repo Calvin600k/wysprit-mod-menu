@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Give Jason the Wreath tattoo, which the tattoo parlours no longer sell (Save Garage feature module, the Wardrobe and
+"""Give Jason the Wreath tattoo, which the tattoo parlours no longer sell (Wysprit Mod Menu feature module, the Wardrobe and
 gear section's "Tattoos the parlours no longer sell" card, experimental).
 
 THE REQUEST (.pedro22, Discord, 3-4 Dec 2026): "Can you add wreath tattoo? They removed it from the game [stores] but who
@@ -30,7 +30,7 @@ the game spaces its rows, and every owned tattoo is written twice:
   2. PlayerAppearance (9653b39d): the tattoo as a kit, {KitName: tattoo, StateName: BASE 44e21c90}, in each of the
      character's look records 13cbed55, 2750d0b2 and 3db5f65a (never in a714bf1a), in one run with the other tattoos.
      A tattoo is worn as soon as it is bought: no save shows an owned tattoo outside these records.
-  A save Save Garage's "Add everything" had filled (saves/SARC0000 (3)) shows the opposite: 28 tattoo rows and no kit,
+  A save Wysprit Mod Menu's "Add everything" had filled (saves/SARC0000 (3)) shows the opposite: 28 tattoo rows and no kit,
   which is the state that broke the tattoo parlour for players (items.py, removing shop cosmetics).
 
 WHAT IT CHANGES ({'add': [{'owner': 'jason', 'item': 'f2fb1fc8'}]})
@@ -189,7 +189,7 @@ def _choice(choice):
         h = items._hex(e['item'])
         o = OFFER.get(h)
         if o is None or o['who'] != e['owner']:
-            raise fl.FeatureError('not_offered', "0x%08X isn't a tattoo Save Garage offers for %s" % (h, NAME[e['owner']]))
+            raise fl.FeatureError('not_offered', "0x%08X isn't a tattoo Wysprit Mod Menu offers for %s" % (h, NAME[e['owner']]))
         if (e['owner'], h) not in out:
             out.append((e['owner'], h))
     return out

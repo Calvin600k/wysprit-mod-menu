@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Add vehicles to garages and give garages and properties, written the way the game writes them (Save Garage feature
+"""Add vehicles to garages and give garages and properties, written the way the game writes them (Wysprit Mod Menu feature
 module, engine only). Data: garagedata.py (generated). Thanks to slaysohard on Discord for the mega save and the 100%
 save, which much of the catalogue comes from.
 
@@ -126,7 +126,7 @@ CHECKED BEFORE AND AFTER (refused with FeatureError, nothing written)
     military, emergency, industrial, off-road -- the game gives no story-mode way to own one, so it can't build the
     car's component subtree and the car spawns with no tyres and unregistered) without "experimental": true; the curated
     SPECIAL_VEHICLES keep their own opt-in path; a replacement model takes the same check. model_held_back: a model
-    Save Garage no longer adds even with "experimental": true (HELD BACK below: the CR5013). no_parts_record: a non-edition car that would go in without a record
+    Wysprit Mod Menu no longer adds even with "experimental": true (HELD BACK below: the CR5013). no_parts_record: a non-edition car that would go in without a record
     (SaveKey 0: a model no save or stock build has a record for, like the Jugular, or an explicit "record": "none")
     without "experimental": true (CARS WITHOUT A RECORD below). edition_not_delivered: the GTA+ Elegy without
     "experimental": true (GTA+ ELEGY below). no_police_build: "police": true on a model with no police look (POLICE
@@ -165,7 +165,7 @@ CARS WITHOUT A RECORD (no_parts_record; 3 Dec 2026, the Discord "Jugular gifted"
   A car added with no record (SaveKey 0, VehicleBitSets 0) spawns on its brake discs with no wheels or tyres and sinks
   once it moves. Proven three ways: (1) the Jugular has no record anywhere -- no donor in any save (59 distinct
   decrypted saves read, owner, community, mega, 100%, Leonida), no SaveRift native or Neon Tide shared build -- so
-  every Save Garage version since 1.37.0 has added it on this path, and nassct's screenshots of it (1 and 2 Dec 2026,
+  every Wysprit Mod Menu version since 1.37.0 has added it on this path, and nassct's screenshots of it (1 and 2 Dec 2026,
   before and after 1.40.2) show it without wheels each time; (2) 1.40.2 sent every garage_seen car down this path and
   the 1.41.1 PS5 test (NexusRisen, pull request #74) saw added cars without wheels, which 1.42.2's stock records fixed
   for the models that have one; (3) the game itself never writes it: across the owner's 15 game-only saves (A0-A6, B7)
@@ -181,7 +181,7 @@ CARS WITHOUT A RECORD (no_parts_record; 3 Dec 2026, the Discord "Jugular gifted"
   The red "tagged" mark is a separate problem: RED TAG below.
 
 RED TAG (Discord "Jugular gifted", 1 and 3 Dec 2026: "can't customize because of the tag"; 1.44.2)
-  Reports: a car Save Garage added shows a red tag and can't be customised. Neon Tide's players report the same of the
+  Reports: a car Wysprit Mod Menu added shows a red tag and can't be customised. Neon Tide's players report the same of the
   cars it adds ("cannot be modded or used at a gas station"). The game-written data was read again, column by column:
   the owner's 15 game-only saves (A0-A6, B7; 107 vehicle rows, 69 of them non-edition, 140 records), the owner's later
   game-written downloads (Leonida JB PS5 saves, 2 Dec; the SARC0006 garage slot the game re-saved after 1.38-1.41
@@ -226,7 +226,7 @@ POLICE LOOK (add with "police": true; Neon Tide's method, GPL-3.0-or-later; gara
   configuration, parked in a garage spot as any added car: offered for the Tempesta and the '19 Buffalo (and the Lowline: below), the two
   models Neon Tide read a patrol car's part list for. Neon Tide tried this on a PS5: delivered, takes fuel, can be
   modded. Its other way, the police build (the record naming <model>_police_spec), was delivered and driven but takes
-  no fuel and no mods, and its row item is a guess for most models, so it isn't offered. Tested by Save Garage on the
+  no fuel and no mods, and its row item is a guess for most models, so it isn't offered. Tested by Wysprit Mod Menu on the
   owner's PS5 for both models (1.48.0): each arrives with the police look and can be fuelled (and was reported modded;
   a player's PS5 found a tracker on the '19 Buffalo: THE TRACKER below), so it no longer needs "experimental": true.
   A model without a police list is no_police_build. The game's own police models
@@ -243,7 +243,7 @@ POLICE LOOK (add with "police": true; Neon Tide's method, GPL-3.0-or-later; gara
   THE TRACKER (Discord, mr.moony_, 1.48.0/1.49.0: "the police buffalo says it has a tracker but its registered so i cant
   go into any workshop"; he did Randy's "¡Dale Mamba!" long before). 1.50.0's first answer, that a mod shop won't
   customise a police car at all, was a guess and is withdrawn. What the data shows: the '19 Buffalo's patrol list holds
-  the integrated tracker word (0x3a402c7e), which every police '19 Buffalo Save Garage wrote up to 1.49.0 carried, and
+  the integrated tracker word (0x3a402c7e), which every police '19 Buffalo Wysprit Mod Menu wrote up to 1.49.0 carried, and
   the police Tempesta got the advanced tracker row a game-made Tempesta has (its advanced word was always left out).
   So both carried a tracker of the kind a mod shop refuses (TRACKERS below); his report says the Mamba unlock didn't
   lift it on the Buffalo. Since 1.50.0 neither is written, and "untrack" takes it out of a police look already in a
@@ -306,7 +306,7 @@ POLICE VARIANTS (add with "police": true and "variant": "<key>"; 1.50.0. Since 1
   them list one), and they get the model's usual rows less any tracker row, as the standouts do. Only models with a
   record under their base spec are offered (the Lowline, Granger, Police Riot, Blast, the second Ambulance and the
   boats aren't). Only the '19 Buffalo slicktop (configuration 7) is tested on a PS5 (the owner's, 5 Dec 2026: added
-  by Save Garage, delivered and working), and none is one of the PS5-tested Police Tempesta or Police '19 Buffalo
+  by Wysprit Mod Menu, delivered and working), and none is one of the PS5-tested Police Tempesta or Police '19 Buffalo
   (those are a patrol car's list from a save, not a configuration).
   read() names a car a variant (policeVariant, its key) when its record names the model and holds 80% of the
   variant's own parts (the ones neither the civilian build nor the plain police look of the model has; of two that
@@ -348,12 +348,12 @@ STANDOUT VEHICLES (add with "standout": "<preset>", only with "experimental": tr
   _standout_build checks a recipe in full (the model's item and normal spec, every part and row a 32-bit hash, no
   slot twice, no reserved slot, a registration or trunk row only as the game writes one, the checksum) when _choice
   takes the add, so a bad recipe stops the request before anything is written (invalid_standout). It is written as
-  a built record (_stock_record_raw: Save Garage's header, plate and footer, a fresh record number) with the recipe's
+  a built record (_stock_record_raw: Wysprit Mod Menu's header, plate and footer, a fresh record number) with the recipe's
   rows under it, into a spot named explicitly ("<property>:<n>") of a standard garage the save already owns (bad_spot
   otherwise: no parking, no property given in the same edit, no first free spot). The same model with the same
   preset, spec and parts in the spot already makes the add a no-op; another car there is spot_taken.
   NO TRACKER (TRACKERS below): the generator takes the tracker words, the marker and any tracker row out of every
-  recipe, as for every car Save Garage adds, _standout_build refuses a recipe that still has one, and _build and
+  recipe, as for every car Wysprit Mod Menu adds, _standout_build refuses a recipe that still has one, and _build and
   _record_raw_bytes keep their own checks. No police standout (above).
   PS5 (DKSus17's, firmware 14.40, reported on the pull request): all 55 of his variants (these 54 and the Valiant
   Tempesta) loaded, worked and stayed after a save and reload, added by his branch on the 1.44.0 and 1.45.0 writers
@@ -377,13 +377,13 @@ GAME CONFIGURATION LOOKS (add with "standout": "<key>", only with "experimental"
   tools/gen_garagelooks.py from the game's vehicle data, in the standout recipe's shape and checked by _standout_build
   the same way (checksum, no tracker word, marker or tracker row). Parts: the configuration's, in the game's order (as
   the model's native stock build in garagestock is its configuration 0 less the marker and the tracker), under the
-  normal spec cometretro_base_spec and its item, no rows (the stock build has none), preset 0, keyed by Save Garage's
+  normal spec cometretro_base_spec and its item, no rows (the stock build has none), preset 0, keyed by Wysprit Mod Menu's
   own id joaat("cometretro_config_<n>"). read() lists them with the standouts ("look": true, "config": the configuration
   number, which the 3D view and the Mod shop show). The model itself is garage_seen but never owned in a game-written
   save, so neither the plain car nor these looks have been seen on a PS5.
 
 HELD BACK (model_held_back; HELD_BACK)
-  Models Save Garage no longer adds, with experimental or without, because a PS5 showed them breaking the game: the
+  Models Wysprit Mod Menu no longer adds, with experimental or without, because a PS5 showed them breaking the game: the
   CR5013 (crane, Industrial, garage_unseen, so only ever added with experimental), which crashed the game when
   called (Discord, 1.48.0). Its record is the SaveRift native build of its own model (crane_base_spec, 55 parts, no
   child rows, no trunk) and none of the 88 saves on the development machine holds a CR5013, so nothing in the data
@@ -394,7 +394,7 @@ HELD BACK (model_held_back; HELD_BACK)
 
 TRACKER REMOVAL ("tracker": true; garagetracker.py has the details; experimental, PS5-tested 4 Dec 2026)
   The values Randy's optional mission "¡Dale Mamba!" (task e3d0f7e5) writes when it unlocks the removal of advanced
-  trackers, so a mod shop customises a car with one (a car Save Garage added among them) before that mission: two
+  trackers, so a mod shop customises a car with one (a car Wysprit Mod Menu added among them) before that mission: two
   unlock states, a bit of Randy's showroom contact and two content bools. Skipped when the save has the mission done;
   tracker_too_early before the showroom contact exists. Whether Randy offers the mission afterwards isn't known yet.
   read() gives its state under "tracker".
@@ -406,10 +406,10 @@ TRACKERS (1.50.0; someasshole's findings, tested on a PS5 by someasshole, checke
   slotid_vmod_<model>_base_tracker (each name joaat-verified). Tested on a PS5 by someasshole: taking out the word and
   the row made a mod shop accept the car, twice (a Schutzen, 2 Dec 2026, with other values changed in the same edit; a
   Schafter V12, 3 Dec, on the record the game wrote once the car had been ordered); swapping advanced for integrated
-  only changed the refusal to "standard tracker". Also by someasshole: a short record (the garage form Save Garage
+  only changed the refusal to "standard tracker". Also by someasshole: a short record (the garage form Wysprit Mod Menu
   writes) can get the game's own integrated tracker when the game first builds the car (a Schafter, 3 Dec), and a
   complete game-built record without a tracker came without one (4 Dec).
-  What Save Garage wrote up to 1.49.0: 12 of the 56 garagedata donor records carry a tracker word (advanced: Tempesta,
+  What Wysprit Mod Menu wrote up to 1.49.0: 12 of the 56 garagedata donor records carry a tracker word (advanced: Tempesta,
   '64 Mamba GT, Vitello, '96 Infernus, Toros, Banshee, Zorrusso, Paragon; integrated: Baller, Contender, Bison 3800,
   Lowline), and 26 of the 237 garagestock builds the integrated one (the V-STR, Cavalcade XL, Landstalker XL and '50
   Hermes among them): 33 models in all went in with a tracker word. The police '19 Buffalo's patrol list holds the
@@ -418,7 +418,7 @@ TRACKERS (1.50.0; someasshole's findings, tested on a PS5 by someasshole, checke
   Toros, Paragon, '96 Infernus and '50 Hermes, the Police '19 Buffalo (THE TRACKER above) and the V-STR "came with a
   tracker after being added". #95's Vigero ZX was written without one, which the game's own tracker on first build
   may explain.
-  Our saves (36 decrypted, read again for 1.50.0): the tracker words are on cars Save Garage added that the game then
+  Our saves (36 decrypted, read again for 1.50.0): the tracker words are on cars Wysprit Mod Menu added that the game then
   saved (the owner's 1 and 2 Dec 2026 downloads, where those donors come from, and the 1.45.0 PS5 test's cars), with
   no tracker row under any of them, and on none of the owner's own bought or story cars (A0-A6, B7). In the 100% save
   (a player's, weak support) a Baller carries the integrated word and a Toros the advanced row with no word. No save holds the same build with and without a tracker, so that a car without one differs by
@@ -507,7 +507,7 @@ GTA+ ELEGY (edition_not_delivered; GitHub issue #85, 2 Dec 2026, 1.43.7)
   playthroughs); (2) the record the game builds for it names model 0x88093e1b, a GTA+ variant that is not one of the
   game's 334 vehicle models, unlike the other two edition cars, whose records name their own model; (3) no save holds
   the delivered Elegy at a5e222d4 (it is always where the player last parked it), while ordinary cars park in that
-  garage fine (a Comet S2, a Vitello, a Thrax, all game-written). Save Garage writes neither the delivery task nor, of
+  garage fine (a Comet S2, a Vitello, a Thrax, all game-written). Wysprit Mod Menu writes neither the delivery task nor, of
   course, the GTA+ membership, so what it writes (the garage owned plus the Elegy at its spot 0, delivered or waiting)
   is a state no game-written save has. Inferred, not proven: the game only spawns the GTA+ variant through its own
   delivery for a GTA+ account, so the row reserves the spot and shows a map blip but no car appears. Kept behind
@@ -625,10 +625,10 @@ WEAR_CLASSES = frozenset({'Coupes', 'Muscle Cars', 'Pickups', 'SUVs', 'Sedans', 
 ADVANCED_TRACKER, INTEGRATED_TRACKER = 0xbcd8a25f, 0x3a402c7e          # advanced_tracker, integrated_tracker
 TRACKER_WORDS = {ADVANCED_TRACKER: 'advanced', INTEGRATED_TRACKER: 'integrated'}
 TRACKER_ITEMS = {0x2650b00f: 'advanced', 0x24532939: 'integrated'}     # vehiclemod_advanced_tracker, vehiclemod_integrated_tracker
-# 1.50.0: a car Save Garage adds or puts in as a replacement gets neither (TRACKERS). Kept as a switch, as
+# 1.50.0: a car Wysprit Mod Menu adds or puts in as a replacement gets neither (TRACKERS). Kept as a switch, as
 # ADD_REGISTRATION_ROW is, in case a PS5 test shows otherwise; the tests turn it on to compare with what 1.49.0 wrote.
 WRITE_TRACKERS = False
-# parts no record Save Garage builds carries: the non-spawnable marker, and the tracker words (TRACKERS)
+# parts no record Wysprit Mod Menu builds carries: the non-spawnable marker, and the tracker words (TRACKERS)
 OMITTED_PARTS = frozenset({0x41c9fac3}) | frozenset(TRACKER_WORDS)
 # a police variant (POLICE VARIANTS) carries no tracker either: the tracker words, and the vehiclemod items in case a
 # part list ever names them (TRACKERS)
@@ -657,7 +657,7 @@ SPECIAL_VEHICLES = (0x2ea68690, 0x65bca221, 0x6827cf72,   # rhino (Rhino Tank), 
 # car garage: the jet spawns inside the garage with no airspace and clips/glitches, and they never list in ScooterBrothers.
 # They need an aircraft storage spot (airstrip/hangar/helipad) we don't place into yet, so they stay out until that exists.
 SPECIAL_PS5_TESTED = frozenset({0x2ea68690, 0x5a9ec131, 0x49863e9c})   # Rhino Tank, Brigade, '20 Marshall — PS5-confirmed
-# Models Save Garage no longer adds at all, not even with experimental (model_held_back; HELD BACK in the module notes),
+# Models Wysprit Mod Menu no longer adds at all, not even with experimental (model_held_back; HELD BACK in the module notes),
 # with the reason. read() leaves them out of the catalogue and flags a car of one already in the save (heldBack).
 HELD_BACK = {
     # crane (CR5013, Industrial, garage_unseen): Discord, 1.48.0 (ongaudi): an added one crashed the game when first called,
@@ -744,7 +744,7 @@ UPGRADES_NOTE = ('Turbo, transmission and nitrous work on parked garage cars —
 # a record's plate: its tag-7 TLV, 8 bytes laid out as the game lays its plates out (PLATES in the module notes): a half
 # of up to PLATE_HALF characters, the PLATE_GAP positions the state emblem covers, the other half; a half shorter than 3
 # padded with spaces at its end. The characters the game's plates use; its placeholder plate, which it ends with a NUL
-# or a space; and the plate a car the Garage adds gets unless the add names one (Save Garage's)
+# or a space; and the plate a car the Garage adds gets unless the add names one (Wysprit Mod Menu's)
 PLATE_TAG, PLATE_LEN, PLATE_HALF = 7, 8, 3
 PLATE_GAP = PLATE_LEN - 2 * PLATE_HALF
 PLATE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
@@ -2503,7 +2503,7 @@ _TRACKER_FREE = {}
 
 
 def _tracker_free(d):
-    """A build as Save Garage writes it (TRACKERS in the module notes): a garagestock entry or a garagedata donor record
+    """A build as Wysprit Mod Menu writes it (TRACKERS in the module notes): a garagestock entry or a garagedata donor record
     without the tracker words, every other part, byte and field as it was, its 'words' and 'bytes' (and a donor's CRC)
     worked out again. The entry itself when it has none (most), or with WRITE_TRACKERS on. Static entries only, so the
     result is kept per entry."""
@@ -2529,7 +2529,7 @@ def _tracker_free(d):
 def _police_build(mh, variant=None):
     """The police look of a model as a build _stock_record_raw takes (POLICE LOOK in the module notes): the model's NORMAL
     spec (its stock build's or donor record's, which is joaat(<model>_base_spec) for both models offered) and the patrol
-    car's part list from garagepolice (Neon Tide's), less the parts no record Save Garage builds carries (OMITTED_PARTS).
+    car's part list from garagepolice (Neon Tide's), less the parts no record Wysprit Mod Menu builds carries (OMITTED_PARTS).
     None for a model without a police list or without a known normal spec. 'config' 0: the car gets a serial of its own.
     With a variant (a key of garagepolicevariants, POLICE VARIANTS): that police standout's or configuration's parts instead, less
     the tracker words too (VARIANT_OMITTED), and still the normal spec and preset 0; None when it isn't the model's."""
@@ -2647,7 +2647,7 @@ def _is_police_look(row, recs, rec_by_id):
     """True when a vehicle row's record is a police look (POLICE LOOK in the module notes): it names a model with a
     police list here, under that model's own spec item, and its parts hold every one of gp.POLICE_MARKERS, which no
     civilian build has. That is the car the "Police Tempesta" and "Police '19 Buffalo" rows add, in the garage form
-    Save Garage writes or the street form the game writes once the car was driven (both read on the owner's saves)."""
+    Wysprit Mod Menu writes or the street form the game writes once the car was driven (both read on the owner's saves)."""
     key = row['cols'][V_KEY] & M32
     hits = rec_by_id.get(key, []) if key else []
     if len(hits) != 1:
@@ -2895,7 +2895,7 @@ def _untag_state(v, nums):
     Only a car an editor added is offered (RED TAG in the module notes): a non-edition car (not in
     vehicle_storage_exclusive) with a record, parked in a garage spot, that carries either a registration row under it
     (which the game writes only under the three edition cars, so 1.42.2 to 1.44.1 or Neon Tide wrote it) or a record whose
-    bytes 24-25 are 0 (every record the game wrote has a number there; Save Garage's stock records before 1.44.2 and
+    bytes 24-25 are 0 (every record the game wrote has a number there; Wysprit Mod Menu's stock records before 1.44.2 and
     Neon Tide's did not). A car the game itself marked (the owner's Comet S2) is left alone: 'game'. Others: 'edition',
     'no_record', 'not_parked'."""
     out = {}
@@ -2921,7 +2921,7 @@ def _untag_state(v, nums):
 def _plan_untag(req, s, v):
     """The cars whose TAG_BIT to clear: [(row, old bits, new bits)]. "all" takes every car _untag_state offers; a list
     names cars by record id, each of which must be one of them (stale_item: no car has that record id; read_only: the
-    car has the bit but isn't one Save Garage may clear). A named car without the bit is skipped, so applying the edit
+    car has the bit but isn't one Wysprit Mod Menu may clear). A named car without the bit is skipped, so applying the edit
     again changes nothing."""
     if not req['untag']:
         return []
@@ -3272,7 +3272,7 @@ def _record_footer(recs):
 
 
 def _record_number(key):
-    """The 16-bit number a record Save Garage builds carries in its bytes 24-25: the two halves of its record id XORed
+    """The 16-bit number a record Wysprit Mod Menu builds carries in its bytes 24-25: the two halves of its record id XORed
     together (never 0). Every record of the owner's game-written saves has a nonzero number there (meaning unknown), and
     1.42.2 to 1.44.1 wrote 0 in every record they built; Neon Tide 0.5.18 sets it the same way for the Tempestas it says
     can be tuned. Aligning with the game, not a proven cure (RED TAG in the module notes)."""
@@ -3313,7 +3313,7 @@ def _stock_record_raw(d, plate=None, footer=DEFAULT_FOOTER, key=None):
 
 
 def _donor_raw(d, plate=None):
-    """(bytes, CRC-32) of a donor record as it is written: the 8 plate bytes given, or Save Garage's DONOR_BYTES, in its
+    """(bytes, CRC-32) of a donor record as it is written: the 8 plate bytes given, or Wysprit Mod Menu's DONOR_BYTES, in its
     plate TLV in place of the template's SGARAGE (every donor is in the garage form, the plate TLV alone), with the CRC
     worked out again."""
     raw = bytes.fromhex(d['hex'])
@@ -3332,7 +3332,7 @@ def _record_raw_bytes(d, plate=None, footer=DEFAULT_FOOTER, key=None):
     A donor record keeps the number the game gave it; a built one gets the record id's (_record_number)."""
     raw, crc = _stock_record_raw(d, plate, footer, key) if d.get('kind') == 'stock' else _donor_raw(d, plate)
     if not WRITE_TRACKERS and set(record_words(raw) or ()) & set(TRACKER_WORDS):
-        raise fl.FeatureError('verify_failed')          # TRACKERS: no record Save Garage writes carries a tracker word
+        raise fl.FeatureError('verify_failed')          # TRACKERS: no record Wysprit Mod Menu writes carries a tracker word
     return raw, crc
 
 
@@ -3355,7 +3355,7 @@ def _standout_build(mh, preset, recipe):
             or any(not isinstance(recipe[k], str) or not recipe[k].strip() for k in ('name', 'source'))):
         raise fl.FeatureError('invalid_standout')
     parts, children = recipe['parts'], recipe['children']
-    # TRACKERS: no tracker word, no non-spawnable marker (OMITTED_PARTS), as for every car Save Garage adds
+    # TRACKERS: no tracker word, no non-spawnable marker (OMITTED_PARTS), as for every car Wysprit Mod Menu adds
     if (not isinstance(parts, tuple) or not 0 < len(parts) <= 0xffff
             or any(not hash32(word) or word in OMITTED_PARTS or word in standout.TRACKER_PARTS for word in parts)
             or not isinstance(children, tuple) or len(children) > ITEM_BUDGET):
@@ -4212,7 +4212,7 @@ def read(b):
                              'trackerKind': (trackers.get(r['guid']) or {}).get('kind'),
                              'trackerEdit': r['guid'] in trackers and trackers[r['guid']]['why'] is None,
                              'trackerWhy': trackers[r['guid']]['why'] if r['guid'] in trackers else None,
-                             # a model Save Garage no longer adds (HELD BACK): the page says so on the car, with Remove
+                             # a model Wysprit Mod Menu no longer adds (HELD BACK): the page says so on the car, with Remove
                              'heldBack': HELD_BACK.get(mh_inv),
                              # the red tag (RED TAG in the module notes): TAG_BIT in its VehicleBitSets, and whether Save
                              # Garage may clear it (a car an editor added) or why not

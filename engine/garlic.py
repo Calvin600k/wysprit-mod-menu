@@ -16,7 +16,7 @@ NOWIN = 0x08000000 if os.name == 'nt' else 0
 RATE_WINDOW = 60
 
 # The sign-in: GarlicSaves' device authorisation, adapted from GarlicTransfer 0.4.0 (electron/device_auth.cjs, GPL-3.0).
-DEVICE_NAME = 'Save Garage'     # what GarlicSaves calls this installation: the app's name, nothing about the computer
+DEVICE_NAME = 'Wysprit Mod Menu'     # what GarlicSaves calls this installation: the app's name, nothing about the computer
 SIGNIN_LIMIT = 600              # seconds a sign-in waits for the user at most (less when its code expires sooner)
 SIGNIN_EVERY = 3                # the fewest seconds between two checks, whatever interval GarlicSaves asks for
 SIGNIN_SLOWER = 5               # seconds added to the interval each time GarlicSaves asks to slow down (HTTP 429)
@@ -65,7 +65,7 @@ class GarlicError(Exception):
 
 
 class NotSignedIn(GarlicError):
-    """No worker key: Save Garage isn't signed in to GarlicSaves (and no development key is set)."""
+    """No worker key: Wysprit Mod Menu isn't signed in to GarlicSaves (and no development key is set)."""
 
     def __init__(self):
         super().__init__('not signed in to GarlicSaves')
@@ -74,7 +74,7 @@ class NotSignedIn(GarlicError):
 class SignInError(GarlicError):
     """Why a sign-in stopped. code: unreachable (no answer from GarlicSaves), rate_limited (HTTP 429 to the first
     request), unavailable (a 5xx), expired (the code ran out first, or GarlicSaves said so), refused (GarlicSaves turned
-    the sign-in down), bad_link (a sign-in link that isn't an http or https address), bad_answer (an answer Save Garage
+    the sign-in down), bad_link (a sign-in link that isn't an http or https address), bad_answer (an answer Wysprit Mod Menu
     doesn't understand) or cancelled. status: the HTTP status of the answer it stopped at, if any. Its text is these two
     only, never GarlicSaves' words, which could quote a key."""
 
@@ -139,7 +139,7 @@ class BadResult(GarlicError):
 
 class ResultRefused(BadResult):
     """FailoverGarlic's check (the caller's) turned down what a service sent back: service is 'garlic' or 'backup',
-    error is what the check raised (for a decrypt, Save Garage's damaged-copy check: app.DamagedCopy). The reason the
+    error is what the check raised (for a decrypt, Wysprit Mod Menu's damaged-copy check: app.DamagedCopy). The reason the
     other service is asked, in FailoverGarlic's notify."""
 
     def __init__(self, service, error):
@@ -331,7 +331,7 @@ class Derivation:
         if why == 'network':
             return 'Key service: could not reach GarlicSaves (no keys after %d s, %s)' % (round(secs), n)
         if why == 'held':
-            return ('Key service: not asked, GarlicSaves was too busy for the last tries (Save Garage pauses its key '
+            return ('Key service: not asked, GarlicSaves was too busy for the last tries (Wysprit Mod Menu pauses its key '
                     'requests for %d s)' % (self.held_for or 0))
         return 'Key service: no answer after %d s (%s)' % (round(secs), n)
 
@@ -358,7 +358,7 @@ class Derivations:
 class Health:
     """How GarlicSaves has been answering this installation lately, measured on Save Garage's own requests only (nothing
     is sent to find out): the newest set of transfer keys and the newest decrypt, encrypt or re-sign job. For the status
-    pill, so a player can see when GarlicSaves is slow or busy, which isn't Save Garage's doing. Timings only."""
+    pill, so a player can see when GarlicSaves is slow or busy, which isn't Wysprit Mod Menu's doing. Timings only."""
     WINDOW = 900                # seconds an observation counts for
     KEYS_SLOW = 10              # keys that took this many seconds or more: slow (the transfer code waits 30 s for them)
     JOB_SLOW, JOB_BUSY = 60, 180    # a job that waited in GarlicSaves' queue this many seconds: slow, busy
@@ -1226,7 +1226,7 @@ class OracleRelay:
                 self._busy += 1
                 if self._busy >= self.BUSY_IN_A_ROW:
                     self._busy, self._paused_until = 0, time.monotonic() + self.PAUSE
-                    self.log('Key service: GarlicSaves was too busy for %d tries in a row, so Save Garage asks it nothing '
+                    self.log('Key service: GarlicSaves was too busy for %d tries in a row, so Wysprit Mod Menu asks it nothing '
                              'for %d s' % (self.BUSY_IN_A_ROW, self.PAUSE))
 
 
@@ -1290,7 +1290,7 @@ class FailoverGarlic:
     RETRYABLE = (RateLimited, Unavailable, NetworkError, JobTimedOut, BadResult)
     # a job GarlicSaves' worker ran and failed in a way that is about its own console, not the save: tried once on the
     # fallback (another console) too. 'Cannot finalize the populated CoW image' is the encrypt worker's last step (the
-    # kernel's CoW conversion of the filled image); what Save Garage sends is checked for it first (encsave.check_cow).
+    # kernel's CoW conversion of the filled image); what Wysprit Mod Menu sends is checked for it first (encsave.check_cow).
     # When the fallback fails as well, GarlicSaves' own error is the one raised, so the page names it (enc_cow_failed).
     WORKER_FAILED = ('populated CoW image',)
     EARLY_HOLD = 300        # seconds with no hedge after the fallback was busy, limiting or unreachable on one

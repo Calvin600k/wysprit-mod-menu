@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Gang hideout watch repair (issue #116; Save Garage feature module, shown in the Completion tab; EXPERIMENTAL, not
+"""Gang hideout watch repair (issue #116; Wysprit Mod Menu feature module, shown in the Completion tab; EXPERIMENTAL, not
 tested on a PS5).
 
 THE BUG

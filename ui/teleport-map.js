@@ -20,7 +20,7 @@
 // 'detail' the detailed 3D map below (three.js, ui/vendor/three/); the flat relief picture is the last fallback.
 // opts.start {x, y, span} opens it on a place (the view the last one showed).
 // and calls opts.onPick(x, y) for a click or tap on the map, opts.onSpot(id) for one on a named spot's pin,
-// opts.onArrow(dx, dy, big) for the arrow keys. opts.assetsBase: the Save Garage assets address, whose map/ tiles
+// opts.onArrow(dx, dy, big) for the arrow keys. opts.assetsBase: the Wysprit Mod Menu assets address, whose map/ tiles
 // (the game's distant city models) the 3D map loads near the camera when there are any.
 
 const WATER = 1;
@@ -232,7 +232,7 @@ export async function createMap(host, D, opts = {}) {
 // on the terrain and on a sheet at sea level around it; the roads as ribbons at their own height (bridges stand over
 // the water), never thinner than a pixel or two, the minor ones fading in as the camera comes down; the county
 // borders; the buildings as boxes, built a square kilometre at a time near the camera; the game's place names; a
-// soft sky and haze. With a Save Garage assets address that holds map/manifest.json, the game's own distant city
+// soft sky and haze. With a Wysprit Mod Menu assets address that holds map/manifest.json, the game's own distant city
 // models (GTA VI Explorer's world3d slod4 tiles) replace the boxes near the camera; without one, or offline, the
 // boxes stay.
 const SKY = 0xa9c9e2, DEEP = 0x174a7c;
@@ -446,7 +446,7 @@ async function create3d(host, D, opts) {
     scene.add(ch.mesh);
   }
 
-  // the game's own distant models (Save Garage assets: map/manifest.json and its tiles), when an address is set
+  // the game's own distant models (Wysprit Mod Menu assets: map/manifest.json and its tiles), when an address is set
   const tiles = new Map();
   let tileQueue = 0, gltf = null;
   if (opts.assetsBase) loadTileIndex(opts.assetsBase).catch(e => console.info('Teleport map: no map tiles at the assets address', e?.message || e));

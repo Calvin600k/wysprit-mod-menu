@@ -1,6 +1,6 @@
 // Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
-// Save Garage: redesigned UI for the local save editor service (same /api as the original UI, plus /api/slot and /api/stats).
+// Wysprit Mod Menu: redesigned UI for the local save editor service (same /api as the original UI, plus /api/slot and /api/stats).
 (() => {
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -15,7 +15,7 @@
   const ITEM_SEEN = 4850;
   const nf2 = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
   const main = $('#main'), routeEl = $('#route'), statusEl = $('#status'), pendingEl = $('#pending'), toastEl = $('#toast');
-  // an icon from the sprite in index.html (Lucide, plus the gun, ammo and road signs drawn for Save Garage); flip: mirrored right to left
+  // an icon from the sprite in index.html (Lucide, plus the gun, ammo and road signs drawn for Wysprit Mod Menu); flip: mirrored right to left
   const ic = (id, flip) => `<svg class="icon${flip ? ' icon--flip' : ''}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   // the design system's motion switch: 0 under reduced motion (tokens.css)
   const motionOK = () => getComputedStyle(document.documentElement).getPropertyValue('--sg-motion').trim() !== '0';
@@ -46,11 +46,11 @@
   const PS5_TRANSFER = 'Settings, then System, then System Software, then Data Transfer';
   const PS5_DELETE = 'Settings, then Saved Data and Game/App Settings, then Saved Data (PS5), then Upload or Delete from Console Storage, then Delete';
   // Send back: the PS5 receives, so Data Transfer asks for the power button on the other console, the one sending. That
-  // is Save Garage, which does that step by itself. People pressed their PS5's own button, which puts it in rest mode
+  // is Wysprit Mod Menu, which does that step by itself. People pressed their PS5's own button, which puts it in rest mode
   // and ends the transfer. Only a download, where the PS5 sends, needs its button (job.needPower). Shown on the Send
   // back step, in the job box while it waits for Data Transfer, in the stall checklist and in Help ('send', 'no-power').
   const NO_POWER = 'Don’t press your PS5’s power button.';
-  const NO_POWER_WHY = 'When the PS5 asks you to press the power button on the other PS5, that’s Save Garage, and it does this by itself. Pressing your PS5’s power button puts it in rest mode and stops the transfer.';
+  const NO_POWER_WHY = 'When the PS5 asks you to press the power button on the other PS5, that’s Wysprit Mod Menu, and it does this by itself. Pressing your PS5’s power button puts it in rest mode and stops the transfer.';
   // the three things most failed send-backs came down to (1.51.0, about ten players on Discord): the power button, a GTA VI
   // save still on the PS5 (the transfer stops at "0 of N files") and sending more than User data. Shown in a callout at the
   // top of the Send back step, before the steps, so it is read before the transfer starts.
@@ -118,30 +118,30 @@
     enc_preparing: 'Preparing the save', enc_exported: 'Your encrypted save is ready to download'};
   // GarlicSaves limits the jobs it takes from each sign-in's key: in a download's key requests (key_rate_limited) or in
   // decrypting and encrypting a save (garlic_rate_limited)
-  const RATE_LIMITED = 'Wait a minute and try again. GarlicSaves is getting too many requests right now, so it is briefly limiting them. Nothing is wrong with your PS5 or Save Garage.';
+  const RATE_LIMITED = 'Wait a minute and try again. GarlicSaves is getting too many requests right now, so it is briefly limiting them. Nothing is wrong with your PS5 or Wysprit Mod Menu.';
   // saves from other platforms (engine/platforms.py and xboxsave.py): the refusals that say the same thing to a player
-  const PLAT_DAMAGED = 'This save is damaged, or it wasn’t written by the game, so Save Garage won’t open it.';
-  const PLAT_NONE = 'Save Garage found no GTA VI story save in it. Choose a save file, the folder of a save, a zip of saves, or the folder a cloud save download made.';
-  const PLAT_BIG = 'That’s too big. Save Garage opens files, folders and zips of up to 64 MB.';
+  const PLAT_DAMAGED = 'This save is damaged, or it wasn’t written by the game, so Wysprit Mod Menu won’t open it.';
+  const PLAT_NONE = 'Wysprit Mod Menu found no GTA VI story save in it. Choose a save file, the folder of a save, a zip of saves, or the folder a cloud save download made.';
+  const PLAT_BIG = 'That’s too big. Wysprit Mod Menu opens files, folders and zips of up to 64 MB.';
   const PLAT_GONE = 'That file isn’t on this computer any more. Choose it again.';
-  const PLAT_FORMAT = 'This save is in another platform’s format than the files around it, so Save Garage leaves it alone.';
-  // a model Save Garage no longer adds (garage.py HELD BACK, 1.49.0): the CR5013 crashed the game when called on a PS5
-  const GA_HELD_ADD = 'Save Garage no longer adds that vehicle: on a PS5 it crashed the game when it was called.';
-  const GA_HELD = 'Save Garage no longer adds this vehicle: on a PS5 it crashed the game when it was called. If the game crashes when you call it, remove it here.';
+  const PLAT_FORMAT = 'This save is in another platform’s format than the files around it, so Wysprit Mod Menu leaves it alone.';
+  // a model Wysprit Mod Menu no longer adds (garage.py HELD BACK, 1.49.0): the CR5013 crashed the game when called on a PS5
+  const GA_HELD_ADD = 'Wysprit Mod Menu no longer adds that vehicle: on a PS5 it crashed the game when it was called.';
+  const GA_HELD = 'Wysprit Mod Menu no longer adds this vehicle: on a PS5 it crashed the game when it was called. If the game crashes when you call it, remove it here.';
   const ERR = {
     garlic_unreachable: 'Check your internet connection, then try again. The decryption service (garlicsaves.com) can’t be reached.',
     cancelled: 'You cancelled this task.',
     not_paired: 'This PS5 isn’t paired yet. Pair it first.',
     power_timeout: 'Go back to the PS5 home screen and try again. The power-button wait timed out.',
-    key_timeout: 'Wait a minute and try again. GarlicSaves’ key service didn’t answer in time, because its worker consoles are busy. Nothing is wrong with your PS5 or Save Garage.',
+    key_timeout: 'Wait a minute and try again. GarlicSaves’ key service didn’t answer in time, because its worker consoles are busy. Nothing is wrong with your PS5 or Wysprit Mod Menu.',
     key_rate_limited: RATE_LIMITED,
     // GarlicSaves turned down the key of this computer's sign-in (HTTP 401, or 403 from its API): the job box offers Sign in again
     key_disabled: 'GarlicSaves refused your sign-in for key requests. It may have been turned off, or it may have expired. Sign in again, then try once more.',
     garlic_rate_limited: RATE_LIMITED,
     garlic_key_disabled: 'GarlicSaves refused your sign-in for decrypting and encrypting saves. It may have been turned off, or it may have expired. Sign in again, then try once more.',
     // GarlicSaves (or Cloudflare in front of it) answered a decrypt, encrypt or re-sign with an HTTP 5xx
-    garlic_unavailable: 'Wait a few minutes, then try again. GarlicSaves’ servers are down or overloaded right now. Nothing is wrong with your PS5 or Save Garage.',
-    not_signed_in: 'Sign in to GarlicSaves first. Save Garage needs your sign-in to pair, download, save edits and send saves back.',
+    garlic_unavailable: 'Wait a few minutes, then try again. GarlicSaves’ servers are down or overloaded right now. Nothing is wrong with your PS5 or Wysprit Mod Menu.',
+    not_signed_in: 'Sign in to GarlicSaves first. Wysprit Mod Menu needs your sign-in to pair, download, save edits and send saves back.',
     console_timeout: 'Go back to the PS5 home screen, make sure no other tool is using Data Transfer, and try again. The PS5 didn’t answer.',
     console_rejected: 'The PS5 refused the request. Sign in with the account you paired with, or pair again.',
     no_gta_save: 'No GTA VI save was found on the PS5. Save once in the game, then try again.',
@@ -162,8 +162,8 @@
     save_bad_value: 'One of the new values isn’t valid for its field.',
     save_out_of_range: 'One of the new values is outside the allowed range.',
     save_bad_time: 'The time of day needs an hour from 0 to 23 and a minute from 0 to 59.',
-    save_fog_version: 'This save’s map data has a version Save Garage doesn’t know yet, so the map is left alone.',
-    save_fog_entry: 'An entry in this save’s map data doesn’t look the way Save Garage expects, so the map is left alone.',
+    save_fog_version: 'This save’s map data has a version Wysprit Mod Menu doesn’t know yet, so the map is left alone.',
+    save_fog_entry: 'An entry in this save’s map data doesn’t look the way Wysprit Mod Menu expects, so the map is left alone.',
     save_fog_repeat: 'This save’s map data lists a region twice, so the map is left alone.',
     save_fog_leave_visited: 'The region to leave is visited already in this save, so it can’t be left for the game. Pick another one.',
     save_fog_leave_revealed: 'The region to leave is already revealed on this save’s map, and a revealed region can’t be covered again. Pick one that isn’t revealed yet.',
@@ -172,44 +172,44 @@
     save_teleport_water: 'That point is water, with no walkable ground, so the position is left alone.',
     save_teleport_no_ground: 'There is no walkable ground at that point, so the position is left alone.',
     save_teleport_below_ground: 'The height asked for is under the walkable ground there, so the position is left alone.',
-    save_attributes_layout: 'This character’s attributes don’t have the 37 values Save Garage expects, so they are left alone.',
+    save_attributes_layout: 'This character’s attributes don’t have the 37 values Wysprit Mod Menu expects, so they are left alone.',
     save_relationship_locked: 'The game has locked the relationship at this point in the story, so it can’t be changed.',
     save_relationship_disabled: 'The game has switched the relationship off at this point in the story, so it can’t be changed.',
     save_profile_not_held: 'Nothing holds this character’s criminal profile, so there is nothing to override. Pick a profile instead.',
     save_no_vest: 'This character wears no armour and has no vest in the wardrobe to put on.',
-    save_armour_layout: 'This character’s body armour doesn’t look the way Save Garage expects, so it is left as it is.',
-    save_guns_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so no guns are added.',
+    save_armour_layout: 'This character’s body armour doesn’t look the way Wysprit Mod Menu expects, so it is left as it is.',
+    save_guns_layout: 'This character’s inventory doesn’t look the way Wysprit Mod Menu expects, so no guns are added.',
     save_inventory_damaged: 'This character’s inventory already breaks a rule the game keeps, such as an item listed twice, so it is left alone to keep it safe.',
     save_not_repairable: 'This character’s inventory breaks a rule that can’t be repaired safely, so it is left as it is.',
     save_inventory_ok: 'This character’s inventory already keeps the game’s rules, so there is nothing to fix.',
-    save_item_limit: 'There isn’t room in the inventory for all of these. Save Garage fills a character’s inventory up to 5,328 slots, the most a save has been tested with on a PS5. Pick fewer.',
+    save_item_limit: 'There isn’t room in the inventory for all of these. Wysprit Mod Menu fills a character’s inventory up to 5,328 slots, the most a save has been tested with on a PS5. Pick fewer.',
     save_not_offered: 'That item can’t be added to this character. Reload the page and try again.',
     save_weapons_lost: 'Nothing was written: the edit would have lost or changed a weapon, finish or part the save already has. Please report it.',
-    save_items_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so no items are added.',
+    save_items_layout: 'This character’s inventory doesn’t look the way Wysprit Mod Menu expects, so no items are added.',
     save_garment_worn: 'A luxury watch to remove is being worn. Take it off at a wardrobe in the game, save, and try again.',
-    save_consumables_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so its consumables are left as they are.',
-    save_ammo_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so missing ammo is left as it is.',
-    save_outfits_layout: 'The saved outfits in this save don’t look the way Save Garage expects, so none are added.',
+    save_consumables_layout: 'This character’s inventory doesn’t look the way Wysprit Mod Menu expects, so its consumables are left as they are.',
+    save_ammo_layout: 'This character’s inventory doesn’t look the way Wysprit Mod Menu expects, so missing ammo is left as it is.',
+    save_outfits_layout: 'The saved outfits in this save don’t look the way Wysprit Mod Menu expects, so none are added.',
     save_unverified_slot: 'This item’s slot is unverified, so it wasn’t equipped. Tick “I understand this slot is unverified” under Equip item by hash.',
     save_not_owned: 'The character doesn’t have this item, so it wasn’t equipped.', save_no_wardrobe_row: 'The item has no wardrobe row at its own slot, so it wasn’t equipped.',
-    save_unknown_item: 'Save Garage doesn’t know this item, so it wasn’t equipped.', save_not_compatible: 'This item isn’t for this character.',
-    save_bad_hash: 'That item hash isn’t valid.', save_unknown_state: 'How a garment is worn isn’t known, so nothing was written. For an edited outfit, tick “Write unverified …” in the Outfit editor, or remove it.', save_equip_layout: 'The wardrobe or the worn outfit in this save doesn’t look the way Save Garage expects, so nothing was equipped.',
+    save_unknown_item: 'Wysprit Mod Menu doesn’t know this item, so it wasn’t equipped.', save_not_compatible: 'This item isn’t for this character.',
+    save_bad_hash: 'That item hash isn’t valid.', save_unknown_state: 'How a garment is worn isn’t known, so nothing was written. For an edited outfit, tick “Write unverified …” in the Outfit editor, or remove it.', save_equip_layout: 'The wardrobe or the worn outfit in this save doesn’t look the way Wysprit Mod Menu expects, so nothing was equipped.',
     save_kept_elsewhere: 'The game keeps what is worn at that item’s slot outside the outfit in this save (as for hats and glasses), so it wasn’t equipped.',
     save_same_slot: 'Two items for the same slot were staged under Equip item by hash; only one can be worn.',
     // Story hairstyles (storyhair.py)
     save_no_hair: 'No hairstyle of Lucia’s was found in this save, so her hair is left as it is.',
-    save_hair_layout: 'Lucia’s hair in this save doesn’t look the way Save Garage expects, so it is left as it is.',
+    save_hair_layout: 'Lucia’s hair in this save doesn’t look the way Wysprit Mod Menu expects, so it is left as it is.',
     // the Outfit editor (outfiteditor.py): the editor's own check shows these per slot before saving
     save_unverified_garment: 'An edited outfit holds a garment the game hasn’t written for this character. Remove it in the Outfit editor, or allow such garments for that outfit there (experimental).',
     save_garment_dropped: 'An edited outfit holds a garment a PS5 dropped after loading a save. Remove it in the Outfit editor.',
     save_unowned_garment: 'An edited outfit holds a costume piece the character doesn’t own and can’t be given, outside the game outfit it comes with. Open that outfit in the Outfit editor and take the piece off, or put back the rest of the game outfit it comes with.',
-    save_bad_export: 'That isn’t an outfit exported by Save Garage.',
-    save_look_layout: 'A saved outfit’s record doesn’t look the way Save Garage expects, so it is left as it is.',
+    save_bad_export: 'That isn’t an outfit exported by Wysprit Mod Menu.',
+    save_look_layout: 'A saved outfit’s record doesn’t look the way Wysprit Mod Menu expects, so it is left as it is.',
     // 1.52.0: every code the save path refuses with has words of its own (tests/test_save_errors.py), never just the code
-    save_not_jsav: 'This file isn’t a GTA VI save Save Garage can read.',
-    save_ledger_not_found: 'This save’s money records aren’t where Save Garage expects them, so nothing was changed.',
-    save_growth_layout: 'This save’s health, stamina, melee and focus bars don’t look the way Save Garage expects, so they are left as they are.',
-    save_levels_layout: 'This save’s strength, cardio and focus levels don’t look the way Save Garage expects, so they are left as they are.',
+    save_not_jsav: 'This file isn’t a GTA VI save Wysprit Mod Menu can read.',
+    save_ledger_not_found: 'This save’s money records aren’t where Wysprit Mod Menu expects them, so nothing was changed.',
+    save_growth_layout: 'This save’s health, stamina, melee and focus bars don’t look the way Wysprit Mod Menu expects, so they are left as they are.',
+    save_levels_layout: 'This save’s strength, cardio and focus levels don’t look the way Wysprit Mod Menu expects, so they are left as they are.',
     save_tattoo_layout: 'Jason’s tattoos or looks in this save aren’t stored the way the game writes them, so no tattoo is added.',
     save_experimental_only: 'That Garage change is experimental. Turn on Experimental in the Garage to make it.',
     save_no_donor: 'No game save has a record to copy for that car yet, so it can’t be added that way.',
@@ -217,14 +217,14 @@
     save_not_supported_yet: 'This version of Save Garage can’t make that Garage change. Reload the page and try again.',
     save_slot_in_use: 'That part of the car is taken by another upgrade. Reload the page and try again.',
     save_spot_taken: 'That garage spot is taken. Pick another spot.',
-    save_unknown_model: 'A vehicle in the edit isn’t one Save Garage knows. Reload the page and try again.',
-    save_unknown_property: 'A property in the edit isn’t one Save Garage knows. Reload the page and try again.',
-    save_award_condition: 'An award in this save has a condition Save Garage doesn’t know yet, so the awards are left as they are.',
+    save_unknown_model: 'A vehicle in the edit isn’t one Wysprit Mod Menu knows. Reload the page and try again.',
+    save_unknown_property: 'A property in the edit isn’t one Wysprit Mod Menu knows. Reload the page and try again.',
+    save_award_condition: 'An award in this save has a condition Wysprit Mod Menu doesn’t know yet, so the awards are left as they are.',
     save_blocked_stunt: 'That discovery category follows another part of Completion, so it is left alone here.',
     save_blocked_gang: 'That discovery category follows another part of Completion, so it is left alone here.',
     save_blocked_collectible: 'That discovery category follows another part of Completion, so it is left alone here.',
-    save_card_items_unknown: 'This save’s cards don’t look the way Save Garage expects, so they are left as they are.',
-    save_watch_items_unknown: 'This save’s watches don’t look the way Save Garage expects, so they are left as they are.',
+    save_card_items_unknown: 'This save’s cards don’t look the way Wysprit Mod Menu expects, so they are left as they are.',
+    save_watch_items_unknown: 'This save’s watches don’t look the way Wysprit Mod Menu expects, so they are left as they are.',
     save_unproven_format: 'This save’s collectibles are in a layout no tested save has, so they are left as they are.',
     save_mission_scans: 'Left out for now. These scan targets include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.',
     save_counter_only_required: 'Only the counter can be set for this part in this save. Reload the page and try again.',
@@ -232,15 +232,15 @@
     save_post_missing: 'This save is from before that event, so there is nothing to offer again.',
     save_unverified: 'Some of the picked activities are experimental. Turn on Experimental for them and try again.',
     save_vehicles_unverified: 'The vehicles in the compendium are experimental. Turn on Experimental for them and try again.',
-    save_unknown_category: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_challenge: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_event: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_fence: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_group: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_gym: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_hoop: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_line: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
-    save_unknown_spot: 'A pick under Completion isn’t one Save Garage knows for this save. Reload the page and try again.',
+    save_unknown_category: 'A pick under Completion isn’t one Wysprit Mod Menu knows for this save. Reload the page and try again.',
+    save_unknown_challenge: 'A pick under Completion isn’t one Wysprit Mod Menu knows for this save. Reload the page and try again.',
+    save_unknown_event: 'A pick under Completion isn’t one Wysprit Mod Menu knows for this save. Reload the page and try again.',
+    save_unknown_fence: 'A pick under Completion isn’t one Wysprit Mod Menu knows for this save. Reload the page and try again.',
+    save_unknown_group: 'A pick under Completion isn’t one Wysprit Mod Menu knows for this save. Reload the page and try again.',
+    save_unknown_gym: 'A pick under Completion isn’t one Wysprit Mod Menu knows for this save. Reload the page and try again.',
+    save_unknown_hoop: 'A pick under Completion isn’t one Wysprit Mod Menu knows for this save. Reload the page and try again.',
+    save_unknown_line: 'A pick under Completion isn’t one Wysprit Mod Menu knows for this save. Reload the page and try again.',
+    save_unknown_spot: 'A pick under Completion isn’t one Wysprit Mod Menu knows for this save. Reload the page and try again.',
     save_unknown_label: 'An edited outfit has a name the game doesn’t use for it. Pick another name in the Outfit editor, or tick “Write unverified …”.',
     save_unverified_flag: 'An edited outfit’s flag has a value no game-written record shows. Set it back in the Outfit editor.',
     save_bad_label: 'An edited outfit has a name the game has no text for. Pick another name in the Outfit editor.',
@@ -256,39 +256,39 @@
     save_guid_overflow: 'This save has no room left for new item IDs, so nothing is added.',
     // the Garage (garage.py): the page keeps to both, so these come only from a save that changed in between
     save_vehicle_limit: 'The phone lists at most 40 vehicles, and this edit would go past that. Impounded cars, cars in storage and edition cars waiting for delivery count too. Remove a car under Your garages to add another.',
-    save_garage_layout: 'This save’s garages and vehicles don’t look the way Save Garage expects, so the Garage is left as it is.',
+    save_garage_layout: 'This save’s garages and vehicles don’t look the way Wysprit Mod Menu expects, so the Garage is left as it is.',
     save_no_free_spot: 'No free spot. Give a garage under Garages and properties first.',
     save_parking_only: 'The only free spots are in a story safehouse’s parking, which takes a car only with Experimental on. Turn it on under Garages and properties, or give a garage there.',
     save_model_not_garageable: 'That vehicle isn’t one the game keeps in a garage — an aircraft, boat, train, or a military, emergency or service vehicle. The game has no story-mode way to own one, so a car added from it has no wheels and can stop the save loading. Turn on Experimental to add it anyway, then load the game to check.',
-    save_unknown_standout: 'That standout vehicle isn’t in Save Garage’s catalogue.',
+    save_unknown_standout: 'That standout vehicle isn’t in Wysprit Mod Menu’s catalogue.',
     save_invalid_standout: 'That standout vehicle’s recipe failed its checks, so nothing was written.',
     save_no_parts_record: 'No game save has a parts record for that car yet, so it would arrive without wheels. Turn on Experimental to add it anyway.',
     save_edition_not_delivered: 'The game delivers the GTA+ Elegy itself. One added here showed on the map but not in its garage. Turn on Experimental to add it anyway.',
     save_model_held_back: GA_HELD_ADD,
-    save_no_police_build: 'Save Garage has no police parts list for that car. Only the Tempesta, the ’19 Buffalo and the Lowline can have the police look.',
-    save_no_police_variant: 'That police car isn’t one Save Garage can add for this model.',
+    save_no_police_build: 'Wysprit Mod Menu has no police parts list for that car. Only the Tempesta, the ’19 Buffalo and the Lowline can have the police look.',
+    save_no_police_variant: 'That police car isn’t one Wysprit Mod Menu can add for this model.',
     save_tracker_too_early: 'Not available yet: this save is from before Randy’s showroom contact.',
     save_ps5_only: 'Recording optional tasks is offered on PS5 saves only.',
     save_experimental_off: 'Recording optional tasks is an experiment: turn on “Include experiments” at the top of the Completion tab first.',
-    save_task_refused: 'That task is a choice between options or a missable event, so Save Garage never records it.',
-    save_task_unknown: 'Save Garage doesn’t know that task.',
+    save_task_refused: 'That task is a choice between options or a missable event, so Wysprit Mod Menu never records it.',
+    save_task_unknown: 'Wysprit Mod Menu doesn’t know that task.',
     save_task_not_offered: 'That task isn’t on offer in this save yet.',
     save_task_withdrawn: 'That task was closed in this save: missed, or another option was taken.',
     save_gang_experimental_off: 'Clearing gang operations is an experiment: turn on “Include experiments” at the top of the Completion tab first.',
     save_gang_not_offered: 'That gang operation can’t be cleared this way: only operations you’ve found, with every item you’ve seen taken.',
-    save_tracker_layout: 'This save’s unlock lists don’t look the way Save Garage expects, so this is left alone.',
-    save_record_shared: 'That car shares its record with another vehicle, so Save Garage won’t remove it. Reload the page and try again.',
+    save_tracker_layout: 'This save’s unlock lists don’t look the way Wysprit Mod Menu expects, so this is left alone.',
+    save_record_shared: 'That car shares its record with another vehicle, so Wysprit Mod Menu won’t remove it. Reload the page and try again.',
     // the 3D garage editor's mods and liveries (garage.py MODS): the page offers only what read() gives, so these come
     // from a save or a copied edit that no longer fits
     save_mod_unknown_slot: 'A mod is for a slot this car doesn’t have, so nothing was written. Reload the page and pick the mods again.',
     save_mod_slot_twice: 'Two parts were picked for the same slot. A car takes one part per slot.',
     save_mod_unknown_part: 'A mod picked isn’t one of the game’s parts for this car, so nothing was written.',
     save_mod_wrong_slot: 'A part picked belongs to another slot of this car, so nothing was written.',
-    save_mod_tracker: 'A tracker isn’t a mod Save Garage writes.',
+    save_mod_tracker: 'A tracker isn’t a mod Wysprit Mod Menu writes.',
     save_mod_no_stock: 'That slot always holds a part on this car, so it can’t be left empty. Pick one of its parts.',
     save_mod_slot_locked: 'That slot holds a part the game manages itself on this car, so it is left alone.',
     save_mod_no_record: 'A car added without a record has no parts to change. Pick the car record for it.',
-    save_vehicle_active: 'That car is the one the game has a character driving, and the only one it tracks, so Save Garage leaves it. Switch to another car in the game and save, then try again.',
+    save_vehicle_active: 'That car is the one the game has a character driving, and the only one it tracks, so Wysprit Mod Menu leaves it. Switch to another car in the game and save, then try again.',
     save_remove_unsupported: 'That car has parts Save Garage doesn’t recognise, so it won’t remove it rather than risk the save. Reload the page and try again.',
     save_bad_spot: 'That spot isn’t one a car can go in. Reload the page and try again.',
     save_bad_plate: 'A plate needs 1 to 3 letters or numbers left of the state emblem, and takes up to 3 right of it.',
@@ -297,25 +297,25 @@
     save_plate_right_short: 'To stay on the car in game, a plate needs 3 letters or numbers on the right of the state emblem (the left side can be shorter). For example “AB CDE”, not “ABC DE”.',
     // the Autosave goes back into a fixed 2 MiB file: an edit that makes it bigger than this is refused (app.py)
     save_autosave_too_big: 'The Autosave (memory.dat) would get too big to send back: at most 2,080,000 bytes fit. Make these edits on a manual save instead, or add fewer items.',
-    save_cheats_layout: 'This save’s cheat lists don’t look the way Save Garage expects, so they are left alone.',
-    save_unlock_layout: 'This save’s unlock lists don’t look the way Save Garage expects, so the weapon variants are left as they are.',
+    save_cheats_layout: 'This save’s cheat lists don’t look the way Wysprit Mod Menu expects, so they are left alone.',
+    save_unlock_layout: 'This save’s unlock lists don’t look the way Wysprit Mod Menu expects, so the weapon variants are left as they are.',
     save_read_only: 'That part of the save is read-only.',
     save_not_editable: 'Only numbers and true/false values can be changed.',
     save_bad_request: 'The edit didn’t match this save. Reload the page and try again.',
     // Missed events (socialposts.py): No Paws Clause's re-offer, on a save that doesn't read missed or isn't laid out as expected
     save_event_not_missed: 'This save doesn’t show this event as missed, so it is left as it is.',
-    save_event_layout: 'This part of the save doesn’t look the way Save Garage expects, so this event is left as it is.',
-    // Story fixes (storyfixes.py): the save isn't in the state the fix repairs, or the fix isn't one Save Garage knows
+    save_event_layout: 'This part of the save doesn’t look the way Wysprit Mod Menu expects, so this event is left as it is.',
+    // Story fixes (storyfixes.py): the save isn't in the state the fix repairs, or the fix isn't one Wysprit Mod Menu knows
     save_fix_not_applicable: 'This save isn’t stuck the way this fix repairs, so it is left as it is.',
-    save_unknown_fix: 'Save Garage doesn’t know this story fix. Reload the page and try again.',
+    save_unknown_fix: 'Wysprit Mod Menu doesn’t know this story fix. Reload the page and try again.',
     no_change: 'Nothing changed. Edit a value first.',
     cloud_not_fixable: 'These saves changed since the check, or a re-pack can’t fix one of them. Check your saves again.',
-    port_in_use: 'Ports 1004 to 1006 are already in use. Close any other save-transfer tool or another copy of Save Garage.',
+    port_in_use: 'Ports 1004 to 1006 are already in use. Close any other save-transfer tool or another copy of Wysprit Mod Menu.',
     upload_incomplete: 'Only part of the save reached the PS5. Your backup is safe, so send it again.',
     // every file arrived whole, but the PS5 sent no finish (GitHub issue #125: the save was fine in the game)
     upload_unconfirmed: 'Every file reached the PS5, but it didn’t confirm the end of the transfer. Load the save in GTA VI: if your edits are there, you’re done. If not, send it again. Your backup is safe.',
     // a file from this computer, or putting it into a save of a download (pull request #34)
-    invalid_recovery_file: 'That file isn’t a decrypted GTA VI story save Save Garage can open. Choose memory.dat or a SARC file, such as SARC0001, of up to 32 MB.',
+    invalid_recovery_file: 'That file isn’t a decrypted GTA VI story save Wysprit Mod Menu can open. Choose memory.dat or a SARC file, such as SARC0001, of up to 32 MB.',
     incomplete_backup: 'The backup on this computer doesn’t match what was downloaded. Keep the saves on your PS5 and download them again.',
     recovery_import_failed: 'Your file couldn’t be checked once it was in the save, so nothing changed. Try again.',
     recovery_interrupted: 'Putting your file into the save was stopped, so nothing changed.',
@@ -324,29 +324,29 @@
     selection_changed: 'What’s open here changed, in another tab or after a restart. Reload the page, then try again.',
     // an encrypted PS5 save (jailbroken PS5 or no Data Transfer; engine/encsave.py)
     enc_not_image: 'That isn’t an encrypted PS5 save as it comes off the PS5. Choose a file such as sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory, the folder it is in, or a zip of that folder.',
-    enc_bad_name: 'Keep the file’s name as it was on the PS5, such as sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory, so Save Garage knows which save it is.',
+    enc_bad_name: 'Keep the file’s name as it was on the PS5, such as sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory, so Wysprit Mod Menu knows which save it is.',
     enc_decrypted: 'That save is decrypted already. Open it with Open a save file instead.',
-    enc_none: 'Save Garage found no GTA VI story save in it. Choose sdimg_SAVEDATASARC0001 to sdimg_SAVEDATASARC0014 or sdimg_sce_sdmemory, or the folder they are in.',
-    enc_too_big: 'That’s too big. Save Garage opens one encrypted save, or a zip of the save folder of up to 192 MB.',
+    enc_none: 'Wysprit Mod Menu found no GTA VI story save in it. Choose sdimg_SAVEDATASARC0001 to sdimg_SAVEDATASARC0014 or sdimg_sce_sdmemory, or the folder they are in.',
+    enc_too_big: 'That’s too big. Wysprit Mod Menu opens one encrypted save, or a zip of the save folder of up to 192 MB.',
     enc_two_copies: 'That zip holds two copies of the same save. Zip only one save folder.',
     enc_no_upload: 'That file isn’t on this computer any more. Choose it again.',
     enc_decrypt_bad: 'GarlicSaves couldn’t give back a readable copy of this save, even after asking again. The save on your PS5 is fine. Wait a few minutes, then try again.',
     enc_decrypt_bad_backup: 'No readable copy of this save came back, even after asking GarlicSaves and Save Garage’s backup service. The save on your PS5 is fine. Wait a few minutes, then try again.',
     enc_decrypt_failed: 'GarlicSaves couldn’t decrypt this save. The save on your PS5 is fine. Wait a few minutes, then try again.',
-    enc_no_keystone: 'The decrypted copy has no keystone file. A PS5 deletes a save that comes back without it, so Save Garage won’t use this copy. Try again later.',
-    enc_no_sfo: 'The decrypted copy has no param.sfo, so Save Garage can’t encrypt it again for your PS5. Try again later.',
-    enc_no_template: 'The decrypted copy has no chives.dat, so Save Garage can’t encrypt it again for your PS5. Try again later.',
-    enc_no_layout: 'The decrypted copy has no chives.json, so Save Garage can’t encrypt it again for your PS5. Try again later.',
-    enc_bad_template: 'The save’s own container can’t be read, so Save Garage won’t write it back.',
-    enc_bad_sfo: 'The save’s param.sfo can’t be read, so Save Garage can’t tell which PS5 user it belongs to.',
-    enc_no_account: 'The save’s param.sfo has no account ID, so Save Garage can’t tell which PS5 user to encrypt it for.',
+    enc_no_keystone: 'The decrypted copy has no keystone file. A PS5 deletes a save that comes back without it, so Wysprit Mod Menu won’t use this copy. Try again later.',
+    enc_no_sfo: 'The decrypted copy has no param.sfo, so Wysprit Mod Menu can’t encrypt it again for your PS5. Try again later.',
+    enc_no_template: 'The decrypted copy has no chives.dat, so Wysprit Mod Menu can’t encrypt it again for your PS5. Try again later.',
+    enc_no_layout: 'The decrypted copy has no chives.json, so Wysprit Mod Menu can’t encrypt it again for your PS5. Try again later.',
+    enc_bad_template: 'The save’s own container can’t be read, so Wysprit Mod Menu won’t write it back.',
+    enc_bad_sfo: 'The save’s param.sfo can’t be read, so Wysprit Mod Menu can’t tell which PS5 user it belongs to.',
+    enc_no_account: 'The save’s param.sfo has no account ID, so Wysprit Mod Menu can’t tell which PS5 user to encrypt it for.',
     enc_bad_account: 'An account ID is 16 hex digits, 0 to 9 and A to F, in the order param.sfo keeps them.',
-    enc_bad_checksum: 'The save’s header doesn’t add up, so Save Garage won’t write it back.',
+    enc_bad_checksum: 'The save’s header doesn’t add up, so Wysprit Mod Menu won’t write it back.',
     enc_size_changed: 'The encrypted save came back a different size from the one you opened, so it wasn’t kept. Try again.',
     // the image's allocation (engine/encsave.py check_allocation; CE-100028-1, found by someasshole)
-    enc_bad_layout: 'The decrypted copy describes its image in a way that doesn’t add up, so Save Garage won’t encrypt it. The save on your PS5 is unchanged. Try again later.',
+    enc_bad_layout: 'The decrypted copy describes its image in a way that doesn’t add up, so Wysprit Mod Menu won’t encrypt it. The save on your PS5 is unchanged. Try again later.',
     // the encrypt worker's CoW rebuild (engine/encsave.py check_cow; JobFailed 'Cannot finalize the populated CoW image')
-    enc_cow_layout: 'The decrypted copy describes an image the encrypt worker can’t rebuild, so Save Garage didn’t send it. Your original save is kept as it was and nothing on your PS5 changed. Decrypt the save again, then try once more. If it happens again, keep using your original save and report it with what Show details lists.',
+    enc_cow_layout: 'The decrypted copy describes an image the encrypt worker can’t rebuild, so Wysprit Mod Menu didn’t send it. Your original save is kept as it was and nothing on your PS5 changed. Decrypt the save again, then try once more. If it happens again, keep using your original save and report it with what Show details lists.',
     enc_cow_failed: 'The encrypt worker couldn’t finish the PS5 save image (its last step failed on the worker’s own console), so nothing was made. Your edit isn’t the cause, your original save is kept as it was, and nothing on your PS5 changed. Try again in a few minutes. Save Garage hands this job to its backup service, or to your own PS5 helper, when that is on in Settings: turn it on if it is off, then try again. If it keeps failing, keep using your original save and report it with what Show details lists.',
     enc_bad_result: 'The encrypted save that came back isn’t a whole PS5 save image, so it wasn’t kept. Try again.',
     enc_not_open: 'No encrypted save is open. Open one first.',
@@ -361,21 +361,21 @@
     platform_missing_blob: PLAT_DAMAGED, platform_slot_mismatch: PLAT_DAMAGED, platform_header_mismatch: PLAT_DAMAGED,
     platform_no_such_save: PLAT_GONE, platform_no_upload: PLAT_GONE, platform_no_export: PLAT_GONE, xbox_no_import: PLAT_GONE,
     platform_not_xbox: PLAT_FORMAT, platform_not_ps5: PLAT_FORMAT,
-    xbox_unknown_version: 'This save is in a form Save Garage doesn’t know yet.', xbox_unknown_flags: 'This save is in a form Save Garage doesn’t know yet.',
+    xbox_unknown_version: 'This save is in a form Wysprit Mod Menu doesn’t know yet.', xbox_unknown_flags: 'This save is in a form Wysprit Mod Menu doesn’t know yet.',
     xbox_not_story: 'This is the game’s profile or settings, not a story save.',
     xbox_header_blob_only: 'This is the Save Game Header. Choose the Save Game Data file next to it, or the folder that holds both.',
-    platform_bad_zip: 'Save Garage won’t open this zip: it holds a link, an encrypted file or a name that could leave its folder.',
+    platform_bad_zip: 'Wysprit Mod Menu won’t open this zip: it holds a link, an encrypted file or a name that could leave its folder.',
     platform_jsav_name: 'The name of this decrypted save doesn’t say which save it is. Rename it memory.dat or a SARC name, such as SARC0001, then open it again.',
     platform_json_only: 'This is save data as text. Open the decrypted save file instead.',
     platform_not_a_profile: 'That holds no saves of VIctory or Whiplash. Choose the zip that F1, then EXPORT SAVE makes, or the game’s 7952987A folder or a zip of it.',
     platform_need_profile: 'VIctory’s import replaces all your saves, so it needs the zip of them. Choose your zip, or choose This save only.',
     platform_bad_slot: 'Choose the slot of a story save.',
     xbox_keys_missing: 'This needs the key file. Set it up first.',
-    xbox_keys_unknown: 'That file doesn’t hold the values Save Garage checks for, so it wasn’t kept. Choose gta6_save_tool.py from alfizari’s GTA-6-Save-decrypt.',
+    xbox_keys_unknown: 'That file doesn’t hold the values Wysprit Mod Menu checks for, so it wasn’t kept. Choose gta6_save_tool.py from alfizari’s GTA-6-Save-decrypt.',
     xbox_keys_download: 'The key file couldn’t be downloaded from GitHub. Check your internet connection, then try again, or load the file yourself.',
-    xbox_verify_failed: 'The file Save Garage wrote didn’t give your save back when it was read again, so it wasn’t kept. Try again.',
+    xbox_verify_failed: 'The file Wysprit Mod Menu wrote didn’t give your save back when it was read again, so it wasn’t kept. Try again.',
     // the PS5 asked for IPv6 data, psutil couldn't be loaded and Windows' own adapter list couldn't be read (PR #18)
-    adapter_query_failed: 'Windows couldn’t list this computer’s network adapters. Unzip the whole Save Garage download into a new folder and start it from there.',
+    adapter_query_failed: 'Windows couldn’t list this computer’s network adapters. Unzip the whole Wysprit Mod Menu download into a new folder and start it from there.',
     tool_failed: 'Save processing failed. Open the details below.',
     internal: 'Something went wrong. Open the details below.',
     busy: 'Another task is running. Wait for it to finish.',
@@ -385,14 +385,14 @@
     nothing_to_upload: 'There are no saved edits to send.',
     console_not_found: 'No PS5 answered at that address. Check the IP address and that the PS5 is on.',
     no_update: 'There’s no update ready to install.',
-    not_installable: 'This copy of Save Garage can’t install updates itself. Download the new version from the release page.',
-    request_failed: 'Save Garage didn’t answer. Check that it is still running.'};
+    not_installable: 'This copy of Wysprit Mod Menu can’t install updates itself. Download the new version from the release page.',
+    request_failed: 'Wysprit Mod Menu didn’t answer. Check that it is still running.'};
   // why an update was refused or rolled back (state.update.error), after "Update failed:"
   const UPD_WHY = {
     network: 'the download didn’t finish', unsigned: 'the release isn’t signed', bad_signature: 'the release signature isn’t valid',
     bad_version: 'the release files carry the wrong version', no_asset: 'the release has no download for this computer',
     bad_checksum: 'the download doesn’t match its signed checksum', too_large: 'the download is larger than allowed',
-    bad_archive: 'the download holds unsafe files', bad_package: 'the download isn’t a Save Garage build for this computer',
+    bad_archive: 'the download holds unsafe files', bad_package: 'the download isn’t a Wysprit Mod Menu build for this computer',
     disk: 'the update couldn’t be saved on this computer', install_failed: 'the new version couldn’t be put in place',
     start_failed: 'the new version didn’t start', internal: 'something went wrong'};
   const RELEASES = 'https://github.com/NotHGM/save-garage/releases';
@@ -402,9 +402,9 @@
     expired: 'The code expired before the sign-in was approved. Start again for a new code.',
     refused: 'GarlicSaves refused the sign-in. If you didn’t mean to turn it down, start again.',
     unavailable: 'GarlicSaves couldn’t handle the sign-in just now (HTTP {0}). Try again in a few minutes.',
-    bad_answer: 'GarlicSaves sent an answer Save Garage doesn’t understand (HTTP {0}). Try again later. If it keeps happening, Save Garage may need an update.',
-    bad_link: 'GarlicSaves sent a sign-in link that isn’t a web address, so Save Garage won’t open it. Try again later. If it keeps happening, Save Garage may need an update.',
-    not_saved: 'Save Garage couldn’t save the sign-in in its data folder. Check that the folder can be written to, then sign in again.',
+    bad_answer: 'GarlicSaves sent an answer Wysprit Mod Menu doesn’t understand (HTTP {0}). Try again later. If it keeps happening, Wysprit Mod Menu may need an update.',
+    bad_link: 'GarlicSaves sent a sign-in link that isn’t a web address, so Wysprit Mod Menu won’t open it. Try again later. If it keeps happening, Wysprit Mod Menu may need an update.',
+    not_saved: 'Wysprit Mod Menu couldn’t save the sign-in in its data folder. Check that the folder can be written to, then sign in again.',
     internal: 'Something went wrong while signing in. Try again.'};
   const signinError = s => (SIGNIN_ERR[s.error] || SIGNIN_ERR.internal).replace('{0}', Number.isInteger(s.http) ? s.http : '?');
   // the step to come back to after signing in, for a job that needs the sign-in
@@ -486,7 +486,7 @@
   const missionName = s => String(s.subtitle || s.file).replace(/^\(Autosave\)\s*/, '');
   // a slot left out of the download because it couldn't be read (state.skipped): its title, else its file's number
   const skippedName = s => s.subtitle ? missionName(s) : s.file.replace(/^sdimg_(SAVEDATA)?/, '');
-  // the steps: a Save Garage from before 1.30.0 has no GarlicSaves sign-in (no state.garlic), so no Sign in step either
+  // the steps: a Wysprit Mod Menu from before 1.30.0 has no GarlicSaves sign-in (no state.garlic), so no Sign in step either
   const stepsOf = st => xboxUI() ? window.SGXboxFlow.steps : st?.garlic ? STEPS : STEPS.filter(([id]) => id !== 'signin');
   // a step's chip: where you are, out of how many, and what comes next (the steps on the masthead show only numbers on a phone)
   function stepChip(id, st) {
@@ -529,7 +529,7 @@
   // ---- a new version under an open page (issue #84). "Restart now" installs an update while this page stays open, and
   // the page used to carry on as it was: the old app.js, i18n.js and stylesheets against the new engine, so the new
   // version's data showed in the old layout (1.43.7's own Consumables tab never appeared; its picks still counted on
-  // Ammo) until Save Garage was closed and opened again. The ?v= on the script and style URLs (engine/app.py) only
+  // Ammo) until Wysprit Mod Menu was closed and opened again. The ?v= on the script and style URLs (engine/app.py) only
   // helps once the page loads again. So when /api/state reports another version than this page is from, the page
   // reloads itself, once per version, and carries over in sessionStorage what the reload would otherwise lose: the edits
   // that weren't saved, the open save and tab, and the PS5 to pick again (as Restart now does without a reload).
@@ -564,7 +564,7 @@
     pageVersion ||= st.version;                  // an engine that doesn't version the URLs: the first version this page saw
     if (st.version && st.version !== pageVersion && !st.update?.restarting && reloadForVersion(st)) return;
     if (S.restarting && (S.restarting.down || st.version !== S.restarting.from) && !st.update?.restarting) {
-      const host = S.restarting.host;           // Save Garage is back after Restart now: check the service, pick the PS5 again
+      const host = S.restarting.host;           // Wysprit Mod Menu is back after Restart now: check the service, pick the PS5 again
       S.restarting = null;
       api('/api/network', {}).catch(() => {});
       if (host && !st.console) {
@@ -630,7 +630,7 @@
 
   // a sign-in just went through: say so, then go back to what needed it (or on to the next step)
   function signedIn() {
-    passed('Signed in', 'GarlicSaves approved Save Garage on this computer.');
+    passed('Signed in', 'GarlicSaves approved Wysprit Mod Menu on this computer.');
     S.manualView = S.signinFor || null;
     S.signinFor = null; S.localError = null; S.mainKey = '';
     if (returnFile) setTimeout(() => autoPackReturn(S.state), 0);
@@ -722,15 +722,15 @@
     updMaybePrompt(u);
     const link = typeof u.notes === 'string' && u.notes.startsWith(RELEASES + '/') ? u.notes : RELEASES;
     const pct = u.status === 'downloading' && u.total > 0 && u.progress >= 0 ? Math.min(100, Math.floor(100 * u.progress / u.total)) : null;
-    const [dot, text] = S.restarting || u.restarting ? ['wait', 'Restarting Save Garage…']
+    const [dot, text] = S.restarting || u.restarting ? ['wait', 'Restarting Wysprit Mod Menu…']
       : u.status === 'checking' ? ['wait', 'Checking for updates…']
-      : u.status === 'downloading' ? ['wait', `Downloading Save Garage ${u.latest}`]
-      : u.status === 'ready' ? ['ok', `${u.latest} will install next time you start Save Garage.`]
-      : u.status === 'failed' ? ['bad', `Update failed: ${UPD_WHY[u.error] || UPD_WHY.internal}, Save Garage stays on ${u.current}.`]
+      : u.status === 'downloading' ? ['wait', `Downloading Wysprit Mod Menu ${u.latest}`]
+      : u.status === 'ready' ? ['ok', `${u.latest} will install next time you start Wysprit Mod Menu.`]
+      : u.status === 'failed' ? ['bad', `Update failed: ${UPD_WHY[u.error] || UPD_WHY.internal}, Wysprit Mod Menu stays on ${u.current}.`]
       : u.status === 'available' && u.skip === u.latest ? ['', `${u.latest} is skipped.`]
       : u.status === 'available' ? ['wait', `A new version is out: ${u.latest}.`]
       : u.status === 'check_failed' ? ['bad', 'Couldn’t reach GitHub to check for updates.']
-      : u.installed ? ['ok', `Save Garage was updated to ${u.installed}.`]
+      : u.installed ? ['ok', `Wysprit Mod Menu was updated to ${u.installed}.`]
       : u.status === 'current' ? ['ok', 'Up to date'] : ['', ''];
     const status = text ? `<span class="dot ${dot}"></span><span>${esc(text)}</span>${pct != null ? `<span class="pct" data-no-i18n>${pct}%</span>` : ''}` : '';
     const auto = S.updAuto ?? u.auto, busy = running(), restarting = !!(S.restarting || u.restarting);
@@ -755,7 +755,7 @@
     if (!u || window.SG_DEMO) { pill.hidden = true; return; }
     const isNew = updIsNew(u) && u.latest !== u.skip && !(S.restarting || u.restarting);
     const label = isNew ? 'Update available' : `v${u.current}`;
-    const aria = isNew ? `Update available: Save Garage ${u.latest}` : `Save Garage ${u.current}. Check for updates`;
+    const aria = isNew ? `Update available: Wysprit Mod Menu ${u.latest}` : `Wysprit Mod Menu ${u.current}. Check for updates`;
     const html = `${ic('refresh')}<span class="mast-pill-label"${isNew ? '' : ' data-no-i18n'}>${esc(label)}</span>${isNew ? '<span class="upd-dot" aria-hidden="true"></span>' : ''}`;
     if (pill.dataset.html !== html) { pill.innerHTML = html; pill.dataset.html = html; }
     pill.classList.toggle('is-new', isNew);
@@ -1228,11 +1228,11 @@
     const kind = b.dataset.kind, id = b.dataset.id, isOpen = b.dataset.open === '1', name = b.dataset.label || '';
     const msg = kind === 'download'
       ? (isOpen
-        ? 'Delete this download from this computer? It is open right now, so Save Garage will close it. Its original backup and any recovered copies inside it will be permanently removed.'
+        ? 'Delete this download from this computer? It is open right now, so Wysprit Mod Menu will close it. Its original backup and any recovered copies inside it will be permanently removed.'
         : 'Delete this download from this computer? Its original backup and any recovered copies inside it will be permanently removed.')
       : kind === 'recovery'
         ? (isOpen
-          ? 'Delete this recovered copy from this computer? It is open right now, so Save Garage will close it. This cannot be undone.'
+          ? 'Delete this recovered copy from this computer? It is open right now, so Wysprit Mod Menu will close it. This cannot be undone.'
           : 'Delete this recovered copy from this computer? This cannot be undone.')
         : 'Delete this saved edit from this computer? This cannot be undone.';
     if (!confirm(T(msg) + (name ? '\n' + name : ''))) return;
@@ -1272,10 +1272,10 @@
   // VIctory save or the zip F1 > EXPORT SAVE makes, a Whiplash save or a backup of its 7952987A folder. A folder goes up
   // as one zip made here. /api/platform/inspect says what it holds and where it is from, /api/platform/open opens one
   // save in the editor as a file on this computer, and /api/platform/export and /download write it for its own platform
-  // or another. The Xbox format needs the key file (/api/xbox/keys), which Save Garage never ships: the player downloads
+  // or another. The Xbox format needs the key file (/api/xbox/keys), which Wysprit Mod Menu never ships: the player downloads
   // it, only when they ask, or loads their own copy. A save goes to a PS5 through a save of a download (pull request
   // #34's recovery); a save of the PS5 download goes to the other platforms the same way as a file. An Xbox save comes
-  // from the player's own cloud storage, downloaded with a read-only tool Save Garage links to and never runs. Xbox cloud
+  // from the player's own cloud storage, downloaded with a read-only tool Wysprit Mod Menu links to and never runs. Xbox cloud
   // storage refuses uploads from other apps, so the only way back onto an Xbox is the experimental Xbox cloud transfer
   // (pull request #120), which works only where SGPlatformChoice.isSupported(): Windows, on the PC itself.
   const PLAT = {ps5: 'PS5', xbox: 'Xbox Series', victory: 'VIctory', whiplash: 'Whiplash'};
@@ -1299,7 +1299,7 @@
   // the way back onto an Xbox, as it is for this page: on Windows (on the PC itself) the experimental Xbox cloud transfer,
   // elsewhere only a pointer to it
   const XBOX_BACK_HERE = 'To send an edited save back to your Xbox, use the experimental Xbox cloud transfer on this PC: on the Connect step, click Choose your console, then Xbox Series X|S.';
-  const XBOX_BACK_ELSEWHERE = 'Saves can go back onto an Xbox console only with the experimental Xbox cloud transfer, which works only in Save Garage on Windows, on the PC itself. Xbox cloud storage refuses uploads from other apps.';
+  const XBOX_BACK_ELSEWHERE = 'Saves can go back onto an Xbox console only with the experimental Xbox cloud transfer, which works only in Wysprit Mod Menu on Windows, on the PC itself. Xbox cloud storage refuses uploads from other apps.';
   const xboxBackHere = () => window.SGPlatformChoice?.isSupported() === true;
   const xboxBack = () => xboxBackHere()
     ? 'These files can’t go onto an Xbox console by themselves, because Xbox cloud storage refuses uploads from other apps. ' + XBOX_BACK_HERE
@@ -1475,12 +1475,12 @@
           <button class="btn quiet small" type="button" data-act="keys-forget" ${busy || running() ? 'disabled' : ''}>Forget the key file</button></div>${err}`;
     }
     return `<div class="keys-body">
-        <p>Saves from an Xbox, VIctory or Whiplash are encrypted by the game. To open them, and to write saves for those platforms, Save Garage needs the values that unlock them. It doesn’t include them.</p>
-        <p>Save Garage reads them from gta6_save_tool.py, a file that alfizari publishes on GitHub, and checks them against a fingerprint it knows. Nothing in the file is run, and only the values are kept.</p>
+        <p>Saves from an Xbox, VIctory or Whiplash are encrypted by the game. To open them, and to write saves for those platforms, Wysprit Mod Menu needs the values that unlock them. It doesn’t include them.</p>
+        <p>Wysprit Mod Menu reads them from gta6_save_tool.py, a file that alfizari publishes on GitHub, and checks them against a fingerprint it knows. Nothing in the file is run, and only the values are kept.</p>
         <p class="note"><a href="${KEYS_REPO}" target="_blank" rel="noopener noreferrer" data-no-i18n>alfizari/GTA-6-Save-decrypt${ic('external', 1)}</a></p>
         <div class="row"><button class="btn primary small" type="button" data-act="keys-fetch" ${busy ? 'disabled' : ''}${busy === 'fetch' ? ' aria-busy="true"' : ''}>${ic(busy === 'fetch' ? 'spinner' : 'download')}${busy === 'fetch' ? 'Downloading…' : 'Download the key file'}</button>
           <label class="btn small file-btn">${ic('upload')}<span>Load the file myself</span><input type="file" data-keys-file ${busy ? 'disabled' : ''}></label></div>
-        <p class="note">Download the key file gets that one file from GitHub, at the version Save Garage checks for. Nothing about you or your saves is sent, and nothing is downloaded until you click it.</p>
+        <p class="note">Download the key file gets that one file from GitHub, at the version Wysprit Mod Menu checks for. Nothing about you or your saves is sent, and nothing is downloaded until you click it.</p>
         ${err}</div>`;
   }
   async function keysAction(how, file) {
@@ -1497,12 +1497,12 @@
 
   // the way from another platform to a PS5, as steps: done, the one to do now (at), then the rest (compact: titles only,
   // where the panel around says what to do). Only an Xbox save has to be downloaded first, from the player's own cloud
-  // storage, with a tool Save Garage links to and never runs
+  // storage, with a tool Wysprit Mod Menu links to and never runs
   function journey(at, from, compact) {
     const xbox = from === 'xbox';
     const steps = [
       xbox && ['get', 'Download your Xbox cloud save', ['On the Xbox, play GTA VI, then go back to the Home screen so your save goes to the cloud.',
-        'Then download it on a computer with a read-only tool, such as the one below. You sign in on Microsoft’s own page, and Save Garage never sees your Microsoft account.'],
+        'Then download it on a computer with a read-only tool, such as the one below. You sign in on Microsoft’s own page, and Wysprit Mod Menu never sees your Microsoft account.'],
         `<a href="${XBOX_TOOL}" target="_blank" rel="noopener noreferrer" data-no-i18n>ardax12/xbox-cloud-save-downloader${ic('external', 1)}</a>`],
       ['open', 'Open the save here', [xbox ? 'Choose a folder, then the folder the tool made for GTA VI, and choose the save. Edit it if you like, and save your edits.'
         : 'Choose its file, folder or zip, and choose the save. Edit it if you like, and save your edits.']],
@@ -1657,7 +1657,7 @@
   // a save of the PS5 download, to play on an Xbox, VIctory or Whiplash
   const downloadOut = () => `<details class="other-save plat-from-ps5" data-keep="platOut" ${S.keep.platOut ? 'open' : ''}><summary>${ic('chevron-down')}Use this save on an Xbox, VIctory or Whiplash</summary>
       <section class="panel local-file plat-panel" aria-labelledby="po-h"><div class="lf-head"><h2 class="h3" id="po-h">Use this save on another platform</h2>${riskTag('platform')}</div>
-        <p class="detail">Save Garage writes this save for another platform, as it is saved here. Your PS5 and this download stay as they are.</p>
+        <p class="detail">Wysprit Mod Menu writes this save for another platform, as it is saved here. Your PS5 and this download stay as they are.</p>
         <fieldset class="plat-dest"><legend>Where you’ll play it</legend><div class="plat-picks">${XBOX_FORMAT.map(d => destPick('download', d, platState('download').dest)).join('')}</div></fieldset>
         <div class="plat-out" data-plat-out="download">${destBody('download')}</div></section></details>`;
   // the select options are translated as they are drawn (the page's translation leaves options alone): drawn again
@@ -1772,7 +1772,7 @@
     return `<div class="file-pick enc-pick"><span class="porthole" aria-hidden="true">${ic('lock')}</span>
         <div class="fp-text"><strong>Jailbroken PS5 or no Data Transfer? Open an encrypted save</strong>
           <p>${riskTag('experimental')}</p>
-          <p class="note">For a PS5 that can’t pair or use Data Transfer. Save Garage decrypts the save with your GarlicSaves sign-in, and encrypts it again for the same PS5 user when you’re done.</p>
+          <p class="note">For a PS5 that can’t pair or use Data Transfer. Wysprit Mod Menu decrypts the save with your GarlicSaves sign-in, and encrypts it again for the same PS5 user when you’re done.</p>
           <ol class="how plat-steps enc-steps">
             <li><strong>With FTP, copy the save off the PS5. It is in this folder:</strong><span class="path" data-no-i18n>/user/home/&lt;user&gt;/savedata_prospero/&lt;TITLE&gt;/</span></li>
             <li><strong>Choose it here, then edit it.</strong></li>
@@ -1832,7 +1832,7 @@
     try { await api('/api/local-enc/open', {id: E.id, name}); E.saves = null; } catch (e) { E.error = e.code || 'request_failed'; }
     E.busy = null; encRedraw();
   }
-  // an image that isn't the size its param.sfo declares, in a way Save Garage doesn't repair (engine/encsave.py
+  // an image that isn't the size its param.sfo declares, in a way Wysprit Mod Menu doesn't repair (engine/encsave.py
   // check_allocation_result; CE-100028-1, found by someasshole): sent anyway, with this warning
   const CLOUD_RISK = 'This save’s image isn’t the size its param.sfo declares. It loads on the PS5, but a PS Plus cloud copy of it may fail to download (CE-100028-1). Keep the original save as your backup.';
   // the Edit step of a save opened from an encrypted image: the account it is encrypted for, and its export
@@ -1998,7 +1998,7 @@
       return `
       <section class="title-card">${chip}<h1>Signed in to GarlicSaves</h1>
         ${g.username ? `<p>GarlicSaves account: <strong data-no-i18n>${esc(g.username)}</strong></p>` : ''}
-        <p>Save Garage needs your sign-in to pair, download, save edits and send saves back.</p></section>
+        <p>Wysprit Mod Menu needs your sign-in to pair, download, save edits and send saves back.</p></section>
       <div class="stack">
         ${g.refused ? '<div class="callout danger" role="alert">GarlicSaves refused this sign-in. It may have been turned off, or it may have expired. Sign in again to go on.</div>' : ''}
         ${err}
@@ -2019,7 +2019,7 @@
         </div>` : '';
     return `
       <section class="title-card">${chip}<h1>Sign in to GarlicSaves</h1>
-        <p>Save Garage decrypts and encrypts saves through GarlicSaves, which now asks each app that uses it to sign in with your own GarlicSaves account. You do this once on this computer.</p></section>
+        <p>Wysprit Mod Menu decrypts and encrypts saves through GarlicSaves, which now asks each app that uses it to sign in with your own GarlicSaves account. You do this once on this computer.</p></section>
       <div class="stack">
         ${S.signinFor && !busy ? `<div class="callout">${esc(ERR.not_signed_in)}</div>` : ''}
         ${err}
@@ -2029,12 +2029,12 @@
           <div class="bar"><span></span></div>
           <div class="row"><button class="link" data-act="signin-cancel">Cancel</button></div></div>` : `
         <ol class="how">
-          <li><strong>Click Sign in to GarlicSaves below.</strong><span class="path">Save Garage asks GarlicSaves for a code.</span></li>
+          <li><strong>Click Sign in to GarlicSaves below.</strong><span class="path">Wysprit Mod Menu asks GarlicSaves for a code.</span></li>
           <li><strong>Open the GarlicSaves page, sign in and enter the code.</strong><span class="path">You can open it on this computer or on your phone.</span></li>
-          <li><strong>Come back here.</strong><span class="path">Save Garage carries on by itself once you have approved the sign-in.</span></li>
+          <li><strong>Come back here.</strong><span class="path">Wysprit Mod Menu carries on by itself once you have approved the sign-in.</span></li>
         </ol>
         <div class="row"><button class="btn primary" data-act="signin">${ic('sign-in', 1)}Sign in to GarlicSaves</button></div>`}
-        <p class="note">GarlicSaves gives Save Garage on this computer a key of its own. Save Garage keeps it in its data folder, readable only by you, and sends it only to GarlicSaves. It never appears on this page.</p>
+        <p class="note">GarlicSaves gives Wysprit Mod Menu on this computer a key of its own. Wysprit Mod Menu keeps it in its data folder, readable only by you, and sends it only to GarlicSaves. It never appears on this page.</p>
         ${jobBox('signin')}
       </div>`;
   }
@@ -2063,7 +2063,7 @@
         <ol class="how">
           <li><strong>Click Start pairing below.</strong></li>
           <li><strong>On the PS5, open Data Transfer.</strong><span class="path">${PS5_TRANSFER}.</span></li>
-          <li><strong>Pick “Save Garage Pairing” from the list.</strong><span class="path">The PS5 then says it can’t transfer data. That’s expected: the pairing has already happened.</span></li>
+          <li><strong>Pick “Wysprit Mod Menu Pairing” from the list.</strong><span class="path">The PS5 then says it can’t transfer data. That’s expected: the pairing has already happened.</span></li>
         </ol>
         <div class="row">
           <button class="btn primary" data-act="pair" ${running() ? 'disabled' : ''}>${ic('pair')}Start pairing</button>
@@ -2072,12 +2072,12 @@
         <div data-fw-check></div>
         ${jobBox('pair')}
         ${advanced('pairAdvanced', !keep, `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-pair-remember aria-describedby="pair-remember-help" ${keep ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Remember pairing across restarts</label>
-          <p class="help" id="pair-remember-help">When off, pairing is kept only until Save Garage closes.</p></div>`)}
+          <p class="help" id="pair-remember-help">When off, pairing is kept only until Wysprit Mod Menu closes.</p></div>`)}
       </div>`;
   }
 
   // Windows Firewall and pairing (1.52.0, winfirewall.py): players hit CE-112025-1 ("can't find your other console") when
-  // Windows has no inbound rule for Save Garage. On the Pair step (and on Connect when no PS5 answered), Windows only: a
+  // Windows has no inbound rule for Wysprit Mod Menu. On the Pair step (and on Connect when no PS5 answered), Windows only: a
   // missing or blocking rule for TCP 1004-1005 and UDP 1006 on the Private profile, a Public network, and a third-party
   // firewall. The button adds the two rules elevated, only when clicked: Windows shows its UAC prompt. Read once a page.
   const FW = {data: null, asked: false, busy: false, result: null};
@@ -2086,15 +2086,15 @@
     const f = FW.data;
     if (!f?.supported || !f.checked) return '';
     const out = [];
-    if (f.blocked?.length) out.push(`<div class="callout danger" role="alert"><div><strong>Windows Firewall blocks Save Garage</strong>
-        <p>A rule in Windows Firewall blocks the PS5’s connections to Save Garage, so pairing and sending back can fail with CE-112025-1. Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall, and allow Python or Save Garage on private networks. Then check again.</p>
+    if (f.blocked?.length) out.push(`<div class="callout danger" role="alert"><div><strong>Windows Firewall blocks Wysprit Mod Menu</strong>
+        <p>A rule in Windows Firewall blocks the PS5’s connections to Wysprit Mod Menu, so pairing and sending back can fail with CE-112025-1. Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall, and allow Python or Wysprit Mod Menu on private networks. Then check again.</p>
         <p class="note" data-no-i18n>${esc(f.blocked.join(', '))}</p>
         <div class="row"><button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button></div></div></div>`);
-    else if (f.missing?.length) out.push(`<div class="callout info"><div><strong>Windows Firewall has no rule for Save Garage</strong>
-        <p>Without one, the PS5 can’t reach Save Garage and says it can’t find the other console (CE-112025-1).</p>
-        <div class="row"><button class="btn primary small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Allow Save Garage through Windows Firewall</button>
+    else if (f.missing?.length) out.push(`<div class="callout info"><div><strong>Windows Firewall has no rule for Wysprit Mod Menu</strong>
+        <p>Without one, the PS5 can’t reach Wysprit Mod Menu and says it can’t find the other console (CE-112025-1).</p>
+        <div class="row"><button class="btn primary small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Allow Wysprit Mod Menu through Windows Firewall</button>
           <span class="risk caution">${sign('caution')}Experimental, not tested yet</span></div>
-        <p class="note">Windows asks for your permission first. Save Garage then adds two rules for private networks: TCP ports 1004 and 1005, and UDP port 1006, for Save Garage only and from your home network only. Nothing changes if you say no.</p></div></div>`);
+        <p class="note">Windows asks for your permission first. Wysprit Mod Menu then adds two rules for private networks: TCP ports 1004 and 1005, and UDP port 1006, for Wysprit Mod Menu only and from your home network only. Nothing changes if you say no.</p></div></div>`);
     if (FW.result === 'added') out.push('<div class="callout info" role="status">The firewall rules were added. Start pairing again.</div>');
     else if (FW.result === 'cancelled') out.push('<div class="callout" role="status">Nothing was changed, because Windows’ permission prompt was declined.</div>');
     else if (FW.result === 'failed') out.push('<div class="callout danger" role="alert">The firewall rules couldn’t be added. Open Help, Connecting and pairing, for the rule to add by hand.</div>');
@@ -2102,7 +2102,7 @@
         <p>Windows Firewall treats a Public network as untrusted, so rules for private networks don’t apply to it. If this is your home network, set it to Private: open Settings, then Network &amp; internet, then Wi-Fi or Ethernet, pick your network and set Network profile type to Private.</p>
         <p class="note" data-no-i18n>${esc(f.public.join(', '))}</p></div></div>`);
     if (f.thirdParty?.length) out.push(`<div class="callout"><div><strong>Another firewall is installed</strong>
-        <p>Security suites such as Avast or Norton have their own firewall, which Windows Firewall rules don’t change. In its settings, allow Save Garage on your home network, or allow TCP ports 1004 and 1005 and UDP port 1006 from the PS5.</p>
+        <p>Security suites such as Avast or Norton have their own firewall, which Windows Firewall rules don’t change. In its settings, allow Wysprit Mod Menu on your home network, or allow TCP ports 1004 and 1005 and UDP port 1006 from the PS5.</p>
         <p class="note" data-no-i18n>${esc(f.thirdParty.join(', '))}</p></div></div>`);
     return out.join('');
   }
@@ -2158,7 +2158,7 @@
         <div class="row"><button class="btn primary" data-act="download" ${running() ? 'disabled' : ''}>${ic('download')}Download save</button></div>
         ${jobBox('download')}
         ${advanced('dlAdvanced', S.reuse, `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-reuse-download aria-describedby="reuse-help" ${S.reuse ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Use an earlier download again if the saves on the PS5 look unchanged</label>
-          <p class="help" id="reuse-help">This skips copying the saves from the PS5. It goes only by the dates and sizes the PS5 reports, so it can’t see saves sent to the PS5 from another computer, another data folder or an older Save Garage. If you sent saves that way, leave this off: it would give you the older copy.</p></div>`)}
+          <p class="help" id="reuse-help">This skips copying the saves from the PS5. It goes only by the dates and sizes the PS5 reports, so it can’t see saves sent to the PS5 from another computer, another data folder or an older Wysprit Mod Menu. If you sent saves that way, leave this off: it would give you the older copy.</p></div>`)}
         ${localFold()}
       </div>`;
   }
@@ -2203,13 +2203,13 @@
       <div class="saves" role="group" aria-label="Choose a save">${sortedSlots(st).map(x => `
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
           <span class="k">${slotTag(x)}</span><span class="t" data-no-i18n>${esc(missionName(x))}</span>${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}</button>`).join('')}</div>
-      ${st.reuseSummary?.localGroup ? `<div class="callout info reused">Save Garage used an earlier download again instead of copying the saves from the PS5.${st.reuseSummary.sourceDate ? ` Download date: ${when(st.reuseSummary.sourceDate)}` : ''}</div>` : ''}
+      ${st.reuseSummary?.localGroup ? `<div class="callout info reused">Wysprit Mod Menu used an earlier download again instead of copying the saves from the PS5.${st.reuseSummary.sourceDate ? ` Download date: ${when(st.reuseSummary.sourceDate)}` : ''}</div>` : ''}
       ${snapshotNote(st)}
       ${st.localEdit ? (xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)) : `${WDC_HOST}
       ${returnFile ? returnPanel(s) : ''}
       ${s.recovered && !returnFile ? `<div class="callout info recovered">This save holds your file from this computer now, and it goes to the PS5 with the rest of this download. It keeps its own mission title on the PS5.</div>${S.journeyFrom && st.recoveredSlot === s.file ? `<div class="plat-journey">${journey('send', S.journeyFrom, true)}</div>` : ''}` : ''}
       ${onThisComputer() ? `<details class="other-save" data-keep="otherSave" ${S.keep.otherSave ? 'open' : ''}><summary>${ic('chevron-down')}Open another save</summary>${openLocal()}</details>${downloadOut()}` : ''}`}
-      ${(st.skipped || []).length ? `<div class="callout skipped"><div>Save Garage couldn’t read these saves, so they can’t be edited this time. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.<ul class="skipped-list">${st.skipped.map(x => `
+      ${(st.skipped || []).length ? `<div class="callout skipped"><div>Wysprit Mod Menu couldn’t read these saves, so they can’t be edited this time. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.<ul class="skipped-list">${st.skipped.map(x => `
         <li><span>${label(x)}</span>: <span data-no-i18n>${esc(skippedName(x))}</span>${saved(x.savedAt)}${x.why === 'decrypt' ? ' <span class="note">This save couldn’t be decrypted, the others are fine.</span>' : ''}</li>`).join('')}</ul></div></div>` : ''}
       <div class="sections" role="tablist" aria-label="What to edit">${SECTIONS.map(([id, name, icon]) => `
         <button class="round" role="tab" id="tab-${id}" aria-selected="${sel === id}" aria-controls="panel" tabindex="${sel === id ? 0 : -1}" data-act="tab" data-tab="${id}"><span class="disc">${ic(icon)}<span class="tag" data-count="${id}"></span></span><span class="lbl">${name}</span></button>`).join('')}</div>
@@ -2515,9 +2515,9 @@
     // Family Savings boxes an older version put under the bank raise BuckMe's limit even when empty (issue #19)
     const extra = x => x.kind === 'bank' && x.foreignBoxes > 0;
     const fixNote = x => !extra(x) ? '' : x.stuck > 0 ? ' It also takes those boxes out of the bank, so BuckMe’s limit is the game’s own again.'
-      : ` BuckMe shows a limit $${nf.format(x.extraLimit)} higher than the game gives you, because an older version of Save Garage put Family Savings boxes under the bank. Fixing it takes those boxes out of the bank, so the limit is the game’s own again.`;
+      : ` BuckMe shows a limit $${nf.format(x.extraLimit)} higher than the game gives you, because an older version of Wysprit Mod Menu put Family Savings boxes under the bank. Fixing it takes those boxes out of the bank, so the limit is the game’s own again.`;
     const help = x => ({bank: x.stuck > 0
-                          ? `BuckMe shows $${nf.format(x.value)}, but $${nf.format(x.stuck)} of it sits in Family Savings boxes that an older version of Save Garage put under the bank, and the game can’t spend it. Moving it puts as much as fits, up to $${nf.format(x.max)}, in the bank’s own money boxes.`
+                          ? `BuckMe shows $${nf.format(x.value)}, but $${nf.format(x.stuck)} of it sits in Family Savings boxes that an older version of Wysprit Mod Menu put under the bank, and the game can’t spend it. Moving it puts as much as fits, up to $${nf.format(x.max)}, in the bank’s own money boxes.`
                           : over(x)
                           ? `$${nf.format(x.value - x.max)} of the $${nf.format(x.value)} in the bank sits in extra stacks the game may not let you spend. Setting the bank to $${nf.format(x.max)} or less keeps everything spendable.`
                             + ((x.stacks || 0) + (x.extraRows || 0) > (x.stackCap ?? 100) ? ' This many stacks can make the game nearly freeze when it pays.' : '')
@@ -2533,7 +2533,7 @@
         <span class="help">${x.kind === 'pending'
           // BuckMe pending past 100 chunks of half the BuckMe limit (1.52.0, adam3735): larger chunks, still at most 100 entries
           ? `Up to $${nf.format(x.maxStacks)}. Above $${nf.format(x.max)}, the deposits are queued in larger amounts, each more than half your BuckMe limit, still in at most ${nf.format(x.maxEntries || 100)} entries. The game may refuse deposits above half the BuckMe limit or more than ${nf.format(x.maxEntries || 100)} entries. Not tested on a PS5 yet. Keep a copy of your save.`
-          : `Up to $${nf.format(x.maxStacks)}. Amounts above $${nf.format(x.max)} go into extra stacks the game may not let you spend: a player couldn’t make a phone payment with them. Save Garage adds at most ${nf.format(x.stackCap ?? 100)} stacks: with thousands of them, the game nearly froze whenever it paid. Use it only if you’re fine with that.`}</span></div>`;
+          : `Up to $${nf.format(x.maxStacks)}. Amounts above $${nf.format(x.max)} go into extra stacks the game may not let you spend: a player couldn’t make a phone payment with them. Wysprit Mod Menu adds at most ${nf.format(x.stackCap ?? 100)} stacks: with thousands of them, the game nearly froze whenever it paid. Use it only if you’re fine with that.`}</span></div>`;
     const d = draftOf(s.file), shown = x => { const dr = x && d.money[`${x.inv}:${x.idx}`]; return dr ? dr.newValue : x?.value; };
     const bank = items.find(x => x.kind === 'bank'), sav = items.find(x => x.kind === 'savings');
     const who = x => x.kind !== 'cash' ? '' : `<img class="av" src="art/${x.inv === 0 ? 'lucia' : 'jason'}-avatar-256.webp" alt="" width="256" height="256" decoding="async">`;
@@ -2769,14 +2769,14 @@
     const amount = kind => known.find(g => g.name === `weaponspec_thrown_${kind}_default`)?.ammo;
     const amounts = [amount('grenade'), amount('bomb')].filter(x => x != null);
     const head = `<div class="group guns"><div class="section-head"><h2>Guns</h2>${riskTag('tested')}
-        <p>Adds guns a character doesn’t have yet, each with the kit and default parts the game gives a gun you buy. Tested on a PS5: they show up in the loadout, as guns you buy do. Only guns whose parts Save Garage has seen the game write are offered, and nothing a character already has is changed. Each gun takes a few inventory slots, up to ${nf.format(G?.itemMax ?? 5328)} in all.</p>
+        <p>Adds guns a character doesn’t have yet, each with the kit and default parts the game gives a gun you buy. Tested on a PS5: they show up in the loadout, as guns you buy do. Only guns whose parts Wysprit Mod Menu has seen the game write are offered, and nothing a character already has is changed. Each gun takes a few inventory slots, up to ${nf.format(G?.itemMax ?? 5328)} in all.</p>
         <p>Guns come without ammo: buy some in the game, or pick some up, and refill it here next time.${amounts.length === 2 ? ` Grenades and sticky bombs come with ${nf.format(amounts[0])} and ${nf.format(amounts[1])}, as many as the game gave when they were bought.` : ''} A gun the compendium doesn’t list yet is added to it too, as the game does, which can raise STANDARD ISSUE WEAPONS and the 100% figure.</p></div>`;
     if (!G) return head + '<div class="callout">This part of the save can’t be read yet.</div></div>';
     const rows = G.characters.map(c => {
       const picked = new Set(gunModeList(picks, 'verified', c.key));
       let help, ctl = '';
       if (c.problem) help = esc(ERR['save_' + c.problem] || ERR.save_layout_changed);
-      else if (!c.offered.length) help = c.owned.length ? `Already has all ${nf.format(c.owned.length)} guns Save Garage can add.` : 'No guns can be added to this character.';
+      else if (!c.offered.length) help = c.owned.length ? `Already has all ${nf.format(c.owned.length)} guns Wysprit Mod Menu can add.` : 'No guns can be added to this character.';
       else {
         help = `${c.offered.length === 1 ? '1 gun can be added.' : `${nf.format(c.offered.length)} guns can be added.`} <span data-gun-sum="verified:${c.key}">${gunSum(c, picks, 'verified')}</span>`;
         ctl = `<ul class="weapons guns">${c.offered.map(g => gunItem(c.key, g, picked.has(g.id), 'verified')).join('')}</ul>
@@ -3091,7 +3091,7 @@
     M3X = null;
     if (S.manualView === 'help' || (['wardrobe', 'garage'].includes(S.tab) && viewFor(S.state) === 'edit')) { S.mainKey = ''; renderMain(); }
   }
-  // the Save Garage assets' manifest.json, kept to entries whose files are under the assets address; null if unreadable.
+  // the Wysprit Mod Menu assets' manifest.json, kept to entries whose files are under the assets address; null if unreadable.
   // Two layouts: save-garage-web3d/1 (tools' export: characters with their bodies, skeleton shapes and layer masks,
   // garments per character and item, a web tier and an optional hd tier), and the earlier flat one (bases, garments
   // and vehicles keyed by hash), still read for vehicles
@@ -3245,7 +3245,7 @@
     }
     return '';
   }
-  // a whole outfit on the character, from the Save Garage assets only (they have the bodies): null when they can't
+  // a whole outfit on the character, from the Wysprit Mod Menu assets only (they have the bodies): null when they can't
   function m3dOutfitBtn(who, kits, title) {
     const A = S.models3d?.manifest;
     if (!A?.bases[who]) return '';
@@ -3256,7 +3256,7 @@
   const M3D_ERR = {
     none: 'No 3D model yet.',
     offline: 'Couldn’t get the model. Check your internet connection and try again.',
-    bad: 'The model file didn’t pass Save Garage’s checks, so it isn’t shown.',
+    bad: 'The model file didn’t pass Wysprit Mod Menu’s checks, so it isn’t shown.',
     large: 'The model file is too large to show.',
     webgl: 'This browser can’t show 3D models (WebGL is off or not supported).',
     module: 'The 3D viewer couldn’t start in this browser.'};
@@ -3332,7 +3332,7 @@
         if (!viewer) viewer = kind === 'vehicle' ? new mod.Showroom(d.querySelector('.m3d-canvas'), {quality: (await g3dModule()).defaultTier()}) : new mod.Viewer(d.querySelector('.m3d-canvas'), {quality: m3dQuality()});
         const opts = {signal: ctl.signal, onProgress: r.from === 'assets' ? progress : null};
         const C = w3dChar(r.outfit ? who : r.who);
-        if (r.outfit && C) {                       // the Save Garage assets' character, every piece on her or him
+        if (r.outfit && C) {                       // the Wysprit Mod Menu assets' character, every piece on her or him
           await viewer.loadBase(m3dTier(C.base), {meshLayers: C.layers, ...opts});
           for (const id of String(info.key).split(',')) {
             const g = w3dItem(who, id);
@@ -3413,7 +3413,7 @@
     run();
   }
 
-  // ---- The Wardrobe's 3D outfit view (Outfit editor, Saved outfits): Lucia or Jason, from the Save Garage assets,
+  // ---- The Wardrobe's 3D outfit view (Outfit editor, Saved outfits): Lucia or Jason, from the Wysprit Mod Menu assets,
   // wearing what the preview lists, kept in step with every change (a piece added, removed or swapped, Take off and
   // Keep on). One live view at a time: its element (and WebGL context) moves into whichever preview the page drew last
   // (w3dMount, after every drawing), and is disposed of as soon as no preview is shown. A piece the assets have no
@@ -3639,7 +3639,7 @@
     return (sl ? sl + ' ' : '') + '0x' + id.toUpperCase();
   }
   const w3dRgb = g => Array.isArray(g?.rgb) ? `rgb(${g.rgb.join(' ')})` : typeof g?.rgb === 'string' ? g.rgb : 'var(--sg-surface-1)';
-  // whether Save Garage would write a garment into this character's outfit: the catalogue has it for them, or the game
+  // whether Wysprit Mod Menu would write a garment into this character's outfit: the catalogue has it for them, or the game
   // has written it for them (the Outfit editor's own rule, oeFind); the others show on the model only
   const w3dWritable = (c, who, id) => { const e = WDX?.byId?.get(id); return !!(c?.shown?.[id] || (e && e.l === 4 && e.c.includes(who === 'jason' ? 'J' : 'L'))); };
   // a pick: into the outfit slot being edited, in place of what that part of the body wore (an accessory: the same
@@ -3844,14 +3844,14 @@
         esc(who === 'jason' ? 'Jason doesn’t own this piece yet. Saving adds it to his wardrobe too, so the outfit can use it. This is experimental and not tested on a PS5 yet.'
           : 'Lucia doesn’t own this piece yet. Saving adds it to her wardrobe too, so the outfit can use it. This is experimental and not tested on a PS5 yet.')]
       : st.k === 'allowed' ? ['is-allowed', 'sign-caution', 'Allowed (experimental)', esc('You allowed pieces like this for this outfit. The game may hide the whole outfit, or drop the piece when the save loads.')]
-      : st.k === 'untested' ? ['is-no', 'sign-caution', 'Not tested yet', esc('Save Garage doesn’t know yet how the game wears this piece in an outfit, so saving is refused. Experimental options can let it through: turn them on, then “Allow pieces with an untested way of wearing” under Advanced options.')]
-      : st.k === 'guess' ? ['is-allowed', 'sign-caution', 'Untested: may not show in the game', esc('No outfit the game wrote shows how it wears this piece, so Save Garage uses the way other colours of it are worn, or the usual one. You allowed such pieces under Advanced options. The game may hide the whole outfit, or show the piece differently.')]
+      : st.k === 'untested' ? ['is-no', 'sign-caution', 'Not tested yet', esc('Wysprit Mod Menu doesn’t know yet how the game wears this piece in an outfit, so saving is refused. Experimental options can let it through: turn them on, then “Allow pieces with an untested way of wearing” under Advanced options.')]
+      : st.k === 'guess' ? ['is-allowed', 'sign-caution', 'Untested: may not show in the game', esc('No outfit the game wrote shows how it wears this piece, so Wysprit Mod Menu uses the way other colours of it are worn, or the usual one. You allowed such pieces under Advanced options. The game may hide the whole outfit, or show the piece differently.')]
       : st.why === 'hides' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('A PS5 showed this piece hiding a whole outfit, so it can’t be saved.')]
       : st.why === 'dropped' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('A PS5 dropped this piece from the wardrobe after loading a save, so it can’t be saved.')]
       : st.why === 'other' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('This piece is made for the other character, so it can’t be saved.')]
       : ['is-no', 'sign-caution', 'Won’t show in the game', (st.why === 'own'
         ? esc(`${whoName(who)} doesn’t own this piece and it can’t be added to the wardrobe: it only comes with one of the game’s own outfits. An outfit mixed with pieces like this was hidden in the game, so saving is refused.`)
-        : esc(`The game hasn’t given this piece to ${whoName(who)} in any save Save Garage knows. Saving is refused while the outfit has it, so the outfit isn’t hidden in the game.`)) + w3eAllowHint()];
+        : esc(`The game hasn’t given this piece to ${whoName(who)} in any save Wysprit Mod Menu knows. Saving is refused while the outfit has it, so the outfit isn’t hidden in the game.`)) + w3eAllowHint()];
     return `<details class="w3e-why ${cls}"><summary><span class="w3e-st ${cls}">${ic(icon)}<span>${label}</span></span> <span class="w3e-why-q">Why?</span></summary><p>${why}</p></details>`;
   }
 
@@ -4296,7 +4296,7 @@
   // words, shop and costume names, like the game's names, aren't translated), except a bare kind word ("Makeup"),
   // which is the page's own; the numbers read "Style 35, colour 24", a text the page translates.
   // The words are shown in the page's language where engine/garmentnames_i18n.py has them (GET /api/garment-names,
-  // 1.52.0): the game's own text in the languages the game ships, Save Garage's descriptive names translated; English
+  // 1.52.0): the game's own text in the languages the game ships, Wysprit Mod Menu's descriptive names translated; English
   // stays searchable (gnEnglish).
   const gnParts = (id, parts) => { const p = parts || S.catalog?.labels?.[id] || null, l = p && gnLocal(id); return l ? [l, ...p.slice(1)] : p; };
   function gnDetail(p) {
@@ -4383,7 +4383,7 @@
     return (WDX.byCat[cat] || []).filter(e => e.c.includes(code) && !c._have.has(e.id));
   }
   // a weapon variant: an edition, character or reward kit, not a gun's base kit. Most are only seen in edited saves, but
-  // Save Garage adds them with the unlock state the game gives one you own, which Necrul tested on a PS5 (1.44.1)
+  // Wysprit Mod Menu adds them with the unlock state the game gives one you own, which Necrul tested on a PS5 (1.44.1)
   const wdVariant = e => e.k === 'weapon_kit' && !e.b;
   // what the list shows: the search, and with the filter on only items seen in a game-written save (and the variants)
   function wdFiltered(file, who, cat, gun) {
@@ -4647,7 +4647,7 @@
           ? `Keep ${whoName(who)}’s hair, make-up and tattoos`
           : `Remove ${whoName(who)}’s hair, make-up and tattoos (${nf.format(rem.count)})`}</button></div>
         <p class="note">${whoName(who)} has ${esc(kinds)} in this save. A save filled with every hairstyle, make-up or tattoo (for example by “Add everything” in an older version) can stop the game’s barber, salon and tattoo shops working. This takes them all back out so the shops work again; buy the ones you want again in the game. Tested on a PS5 by albi, shadowrx_, Spiker and WWRRRYYYYY: hair and tattoos could be changed in the shops again. ${riskTag('tested')}</p>
-        ${rem.unlisted ? `<p class="note">This now also takes out hair, make-up and nail items Save Garage’s list doesn’t name, such as the game’s own story hair, which earlier versions left behind. ${riskTag('experimental')}</p>` : ''}
+        ${rem.unlisted ? `<p class="note">This now also takes out hair, make-up and nail items Wysprit Mod Menu’s list doesn’t name, such as the game’s own story hair, which earlier versions left behind. ${riskTag('experimental')}</p>` : ''}
         ${salonDetails(s, who)}</div>`;
   }
   // "Remove owned clothing" (1.52.0, issue #129; engine removeclothes.py, staged as a removeClothing edit; experimental):
@@ -4674,9 +4674,9 @@
           : `Remove all of ${whoName(who)}’s clothing (${nf.format(rc.count)})`}</button>
           ${!all && picked ? `<span class="note">${picked === 1 ? '1 garment ticked' : `${nf.format(picked)} garments ticked`}</span>` : ''}</div>
         ${rows}
-        <p class="note">${keptN ? `${keptN === 1 ? '1 garment stays' : `${nf.format(keptN)} garments stay`}: Save Garage never removes story garments, garments being worn or garments in a saved outfit.` : 'Save Garage never removes story garments, garments being worn or garments in a saved outfit.'} Not tested on a PS5 yet.</p></div>`;
+        <p class="note">${keptN ? `${keptN === 1 ? '1 garment stays' : `${nf.format(keptN)} garments stay`}: Wysprit Mod Menu never removes story garments, garments being worn or garments in a saved outfit.` : 'Wysprit Mod Menu never removes story garments, garments being worn or garments in a saved outfit.'} Not tested on a PS5 yet.</p></div>`;
   }
-  // "Make added weapon variants equippable": a weapon variant (an edition, character or reward kit) that Save Garage
+  // "Make added weapon variants equippable": a weapon variant (an edition, character or reward kit) that Wysprit Mod Menu
   // 1.44.0 or earlier added shows under Progress > Weapons > Variants but the weapon locker won't equip it, because its
   // state in the save's unlock list stayed 0. This raises every owned variant to 15, the state the game gives one you
   // own (engine weaponunlocks.py, staged as fixVariants; PS5-confirmed by Necrul). Variants added now get it at once,
@@ -4689,7 +4689,7 @@
     const on = !!draftOf(s.file).fixVariants;
     const vNote = !v.count ? '' : `${esc(v.count === 1 ? 'One weapon variant in this save is in the inventory but still locked: it shows under Progress > Weapons > Variants, but the weapon locker won’t equip it.'
           : `${nf.format(v.count)} weapon variants in this save are in the inventory but still locked: they show under Progress > Weapons > Variants, but the weapon locker won’t equip them.`)}
-        Older versions of Save Garage added variants this way. This gives each one the state the game gives a variant you own, for Lucia and Jason; variants added from now on get it straight away. Confirmed on a PS5 by Necrul. ${riskTag('tested')}`;
+        Older versions of Wysprit Mod Menu added variants this way. This gives each one the state the game gives a variant you own, for Lucia and Jason; variants added from now on get it straight away. Confirmed on a PS5 by Necrul. ${riskTag('tested')}`;
     const gNote = !g ? '' : `${esc(g === 1 ? 'One garment in this save is in the wardrobe list but at unlock state 0, which the game doesn’t show.'
           : `${nf.format(g)} garments in this save are in the wardrobe list but at unlock state 0, which the game doesn’t show.`)}
         This gives each one the state the game gives a garment it hands out, as any wardrobe edit now does. A contributor’s PS5 kept this for 138 garments; that they then show in the wardrobe isn’t confirmed yet.`;
@@ -4706,12 +4706,12 @@
   const SH_COLOURS = [['story', 'Story dark colour'], ['keep', 'Keep her current colour']];
   // what is different when her hair can't be changed (storyhair.read's problemReason), said under the message
   const SH_REASON = {entry_missing: 'This save has no appearance entry for Lucia.',
-    entry_twice: 'This save has two appearance entries for Lucia, so Save Garage can’t tell which one the game uses.',
+    entry_twice: 'This save has two appearance entries for Lucia, so Wysprit Mod Menu can’t tell which one the game uses.',
     records_layout: 'Her looks aren’t stored as the list of records the game writes.',
     record_layout: 'One of her looks isn’t stored as a record with a key and a list of pieces.',
     kit_layout: 'A hair piece in one of her looks is written in a way the game doesn’t write it.',
     two_styles: 'One of her looks holds two hairstyles at once.', two_colours: 'One of her looks holds two hair colours at once.',
-    style_unknown: 'Her hair colour was found, but her hairstyle isn’t one Save Garage knows. It may come from a mod or a newer game update.'};
+    style_unknown: 'Her hair colour was found, but her hairstyle isn’t one Wysprit Mod Menu knows. It may come from a mod or a newer game update.'};
   // Show details: the exact rule behind a refusal or a skipped look, and its record, for a bug report
   function shDetails(c) {
     const lines = [...(c.problem ? [`${c.problem}${c.problemReason ? ': ' + c.problemReason : ''}${c.problemRecord ? ' (record ' + c.problemRecord + ')' : ''}`] : []),
@@ -4779,7 +4779,7 @@
     const other = c.otherState?.length || 0, skipped = c.skipped?.length || 0;
     const pick = draftOf(s.file).storyHair?.[who], cur = pick?.style || '', col = pick?.colour === 'keep' ? 'keep' : 'story';
     const now = c.styles.length === 1 ? c.styles[0] : null;
-    // each style's 3D model on Lucia, from the Save Garage assets (the web3d export holds every story style's hair):
+    // each style's 3D model on Lucia, from the Wysprit Mod Menu assets (the web3d export holds every story style's hair):
     // no button where a style has none
     const view3d = (id, name, compact = true) => id ? (m3dBtn('garment', id, {title: name, sub: T('Lucia’s hair'), compact, wear: true}) || '') : '';
     // each style's picture (tools/thumbs3d --hair: the hair on her head), when the assets have the hair pictures
@@ -4952,7 +4952,7 @@
     ].filter(Boolean);
     const warn = [];
     if (z.limit && z.add && z.size > z.limit) warn.push(`<div class="callout danger">${esc(`The Autosave can hold at most ${mb(z.limit)} MB. That’s more than the Autosave can take. Pick fewer items, or add them to a manual save instead.`)}</div>${autosaveNote(s.file)}`);
-    if (slots > X.max) warn.push(`<div class="callout danger">${esc(`More than Save Garage adds: at most ${nf.format(X.max)} slots. Pick fewer items.`)}</div>`);
+    if (slots > X.max) warn.push(`<div class="callout danger">${esc(`More than Wysprit Mod Menu adds: at most ${nf.format(X.max)} slots. Pick fewer items.`)}</div>`);
     else if (slots > X.limit) warn.push(`<div class="callout">${esc(`More than the ${nf.format(X.limit)} slots most saves stay under. The game itself has saved ${nf.format(ITEM_SEEN)} for one character, and a ${nf.format(X.max)}-slot save loaded on a PS5 in a contributor’s test.`)}</div>`);
     return `<div class="wd-stats ga-hud">${tiles.join('')}</div>${warn.join('')}`;
   }
@@ -5119,7 +5119,7 @@
           wdSet(file, who, e, '', true); keys.add(e.id); room--;
         }
     }
-    if (left) toast(`${nf.format(left)} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within ${nf.format(WDX.limit ?? 4095)} slots.`);
+    if (left) toast(`${nf.format(left)} garments didn’t fit: the inventory is nearly full, so Wysprit Mod Menu added as many as fit within ${nf.format(WDX.limit ?? 4095)} slots.`);
   }
   // re-render the section after a change of picks; a click on a single box only touches its row and the counts
   function wdRender(full) {
@@ -5202,15 +5202,15 @@
   // verified against game-written saves; any other slot needs the box ticked (the engine refuses it otherwise)
   const EQ = {r: {}, busy: false, q: '', slot: {}};        // per-save lookup result: EQ.r[file] = {who, hash, item, preview, refused, error}; EQ.slot[hash] = its slot
   function eqForget(file) { if (file) delete EQ.r[file]; else { EQ.r = {}; EQ.q = ''; } }
-  const eqErr = {bad_hash: 'That isn’t a hash: use 1 to 8 hexadecimal digits, such as 0xD63D6549.', unknown_item: 'Save Garage doesn’t know this item, so it won’t write it. Manual, unknown hashes are never written.',
+  const eqErr = {bad_hash: 'That isn’t a hash: use 1 to 8 hexadecimal digits, such as 0xD63D6549.', unknown_item: 'Wysprit Mod Menu doesn’t know this item, so it won’t write it. Manual, unknown hashes are never written.',
     not_compatible: 'This item isn’t for this character.', not_owned: 'The character doesn’t have this item. Tick “Add it to the wardrobe if missing”.',
     unverified_slot: 'No game-written save shows this kind of item worn, so writing it is unverified. Tick the box to try it anyway.',
     no_wardrobe_row: 'The item isn’t in the wardrobe list at its own slot (a locker copy can’t be worn), so there is nothing to equip.', no_vest: 'There is no armour vest in the wardrobe to wear.',
     unknown_state: 'Garments in this slot are worn in states other than the usual one, and this save doesn’t show which one this item uses, so it won’t be written.',
     kept_elsewhere: 'In this save the game keeps what is worn at this slot outside the outfit (as it does for hats and glasses), so Equip item by hash won’t write it. Use a saved outfit and an in-game wardrobe instead.',
     same_slot: 'Two items for the same slot are staged; only one can be worn.',
-    hides_outfit: 'On a PS5 this item made the game hide a whole saved outfit, and didn’t show when put on this way, so Save Garage won’t put it on.',
-    equip_layout: 'This save’s wardrobe or worn outfit isn’t laid out the way Save Garage expects, so nothing can be equipped.', verify_failed: 'The change did not read back as planned, so nothing was written.'};
+    hides_outfit: 'On a PS5 this item made the game hide a whole saved outfit, and didn’t show when put on this way, so Wysprit Mod Menu won’t put it on.',
+    equip_layout: 'This save’s wardrobe or worn outfit isn’t laid out the way Wysprit Mod Menu expects, so nothing can be equipped.', verify_failed: 'The change did not read back as planned, so nothing was written.'};
   function eqMain(s, who) {
     const r = EQ.r[s.file], d = draftOf(s.file).equip?.[who] || {}, mine = r && r.who === who ? r : null, it = mine?.item;
     const staged = [...(d.equip || []).map(h => ['Equip', h]), ...(d.unequip || []).map(h => ['Unequip', h])];
@@ -5304,7 +5304,7 @@
     if (file) { delete OE.data[file]; delete OE.sel[file]; delete OE.check[file]; delete OE.hist[file]; }
     else { OE.data = {}; OE.sel = {}; OE.check = {}; OE.hist = {}; OE.q = ''; }
   }
-  const oeErr = {not_compatible: 'A garment in it is for the other character.', unverified_garment: 'It holds a garment the game hasn’t written for this character and that isn’t in the catalogue, so Save Garage won’t write it. Remove it, or allow such garments for this outfit (experimental).',
+  const oeErr = {not_compatible: 'A garment in it is for the other character.', unverified_garment: 'It holds a garment the game hasn’t written for this character and that isn’t in the catalogue, so Wysprit Mod Menu won’t write it. Remove it, or allow such garments for this outfit (experimental).',
     unwritten_garment: 'It holds a garment the game hasn’t written for this character. It is written because you allowed it for this outfit: the game may hide the whole outfit or drop the piece when the save loads.',
     unowned_garment: 'It holds a garment the character doesn’t own and can’t be given (a costume piece without a wardrobe item), outside the game outfit it comes with. Remove it, or allow such garments for this outfit (experimental).',
     garment_dropped: 'It holds a garment a PS5 dropped from the wardrobe after loading a save. It stays refused even for this outfit. Remove it.',
@@ -5312,7 +5312,7 @@
     bad_state: 'A garment’s StateName is a value the game never writes.', bad_label: 'The name is a value the game has no text for.',
     unknown_state: 'A garment’s StateName (how it’s worn) isn’t one the game has used for it.', unknown_label: 'The name isn’t one of the game’s outfit names this save or the bundled outfits use.',
     unverified_flag: 'The flag has a value no game-written record shows here. Set it back to 0.', unnamed_outfit: 'An outfit with garments needs a name.', too_many_kits: 'Too many garments for one outfit.',
-    outfits_layout: 'The saved outfits in this save aren’t laid out the way Save Garage expects.', bad_export: 'That isn’t an outfit exported by Save Garage.', not_offered: 'That isn’t an outfit slot.',
+    outfits_layout: 'The saved outfits in this save aren’t laid out the way Wysprit Mod Menu expects.', bad_export: 'That isn’t an outfit exported by Wysprit Mod Menu.', not_offered: 'That isn’t an outfit slot.',
     bad_hash: 'That isn’t a valid hash.', bad_request: 'The outfit isn’t valid (each garment once, hashes in hex, no flag without garments).',
     slot_worn: 'That slot is the outfit the character is wearing; it can’t be edited here.'};
   async function oeLoad(file, force) {
@@ -5610,7 +5610,7 @@
     const t = oeNow(s.file, who, c, slot) || {kits: [], label: c.labels.find(l => l.name === 'Outfit')?.hash || 'cbe62f7c', flag: 0};
     if (t.kits.some(k => k[0] === id)) return;
     oeSet(s.file, who, slot, {...t, kits: [...t.kits, [id, state]]});
-    if (!known.name && !st) toast(t.allowUnwritten ? 'Added. Save Garage doesn’t know this code: it is saved only because this outfit allows such pieces.' : 'Added. Save Garage doesn’t know this code, so the outfit can’t be saved with it unless you allow such pieces (experimental).');
+    if (!known.name && !st) toast(t.allowUnwritten ? 'Added. Wysprit Mod Menu doesn’t know this code: it is saved only because this outfit allows such pieces.' : 'Added. Wysprit Mod Menu doesn’t know this code, so the outfit can’t be saved with it unless you allow such pieces (experimental).');
     wdRender(true);
   }
   async function onOutfitEditor(a, b) {
@@ -5746,10 +5746,10 @@
   const oshErr = {share_empty: 'Paste a code first, or open an outfit file.',
     share_too_long: 'That is too long to be an outfit code. Outfit codes are under 1,000 characters.',
     share_not_code: 'That isn’t an outfit code. Outfit codes start with SG1-L- (Lucia) or SG1-J- (Jason).',
-    share_version: 'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
+    share_version: 'This code or file was made by a newer version of Wysprit Mod Menu. Update Wysprit Mod Menu, then try again.',
     share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it.',
     share_bad_code: 'This code adds up, but what is in it isn’t a valid outfit, so it wasn’t read.',
-    share_bad_file: 'That file isn’t a valid Save Garage outfit file, so it wasn’t read.',
+    share_bad_file: 'That file isn’t a valid Wysprit Mod Menu outfit file, so it wasn’t read.',
     share_too_big: 'That file is too big for an outfit file (more than 50 outfits, or over 256 KB).'};
   const oshSays = code => oshErr[code] || oeErr[code] || 'Couldn’t read that outfit.';
   function oshReset(file) { Object.assign(OSH, {file, open: false, text: '', err: null, detail: '', list: null, pick: 0, who: '', slot: '', allow: false, check: null, checking: false, src: ''}); }
@@ -5972,7 +5972,7 @@
     yellow_hi_vis: '(yellow hi-vis)', cream_suit: '(cream suit)', bandana: '(bandana)', chapter_2_jacket: '(Chapter 2 jacket)',
     cap_vest_jeans: '(cap, vest, jeans)', blacked_out: '(blacked-out biker)', hospital_gown: '(hospital gown)',
     waitress: '(waitress)', bunny_pyjamas: '(bunny pyjamas)', blue_crop_jeans: '(blue crop top, jeans)', blue_crop_shorts: '(blue crop top, shorts)'};
-  const OF_DISCORD = 'https://discord.gg/7EMQKtMX48';   // the Save Garage Discord (README), whose outfit showcase shows every outfit
+  const OF_DISCORD = 'https://discord.gg/7EMQKtMX48';   // the Wysprit Mod Menu Discord (README), whose outfit showcase shows every outfit
   const ofLimit = file => ofData(file)?.limit || 10;   // the most saved outfits the game lists a character
   const ofData = file => { const R = S.items[file]; return R && !R.failed ? R.outfits || null : null; };
   // the outfit slot the character wears directly (outfits.py THE OUTFIT BEING WORN): never removed or replaced
@@ -6256,7 +6256,7 @@
     const artCount = Object.keys(S.outfitArt?.items || {}).length + Object.keys(ART.outfits || {}).length;
     const artTip = `<details class="of-art-tip"><summary>${ic('image')}<span>Local outfit screenshots</span><span class="ga-flag" data-no-i18n>${nf.format(artCount)}</span></summary>
       <div class="of-art-tip-body">
-        <p class="note">Set photo keeps a screenshot you pick on this computer, in Save Garage’s data folder. Nothing is uploaded.</p>
+        <p class="note">Set photo keeps a screenshot you pick on this computer, in Wysprit Mod Menu’s data folder. Nothing is uploaded.</p>
         <p class="note">You can also put your own PS5 screenshots (PNG, JPG or WebP) in its outfit-art folder, or in the app’s ui/art/outfits folder, named after the outfit, for example:</p>
         <p class="note of-art-names" data-no-i18n><code>l-9c0b9d3b.png</code> <code>lucia-diver.webp</code> <code>lucia-slot-1.jpg</code></p>
         <div class="row"><button type="button" class="btn small quiet" data-act="of-art-refresh">${ic('refresh')}Refresh screenshots</button></div>
@@ -6266,10 +6266,10 @@
       ${c.itemsProblem ? `<p class="note">${esc(ERR['save_' + c.itemsProblem] || ERR.save_items_layout)}</p>` : ''}
       <div class="of-meter"><div class="of-meter-top"><span class="lbl">Outfit slots used</span><b class="wd-val">${esc(`${nf.format(usedSlots)}/${nf.format(lim)} used`)}</b></div>
         <span class="ga-bar" aria-hidden="true"><span class="${projFree === 0 ? 'is-warn' : 'is-cool'}" style="width:${pct}%"></span></span></div>
-      <p class="note of-limit">The game shows ${nf.format(lim)} saved outfits per character (“${nf.format(lim)}/${nf.format(lim)} outfits created”), so Save Garage fills ${nf.format(lim)} of the ${nf.format(O.slots || 11)} outfit slots at most, starting from the first empty one.</p>
+      <p class="note of-limit">The game shows ${nf.format(lim)} saved outfits per character (“${nf.format(lim)}/${nf.format(lim)} outfits created”), so Wysprit Mod Menu fills ${nf.format(lim)} of the ${nf.format(O.slots || 11)} outfit slots at most, starting from the first empty one.</p>
       ${c.over ? `<div class="callout of-over" role="status">All ${nf.format(c.inUse)} outfit slots are in use, but the game shows ${nf.format(lim)}, so one of these outfits may not show.</div>` : ''}
       ${c.leftovers ? `<p class="note of-leftovers">${c.leftovers === 1 ? 'One outfit slot holds a name but no garments: the game emptied it and doesn’t list it.'
-        : esc(`${nf.format(c.leftovers)} outfit slots hold a name but no garments: the game emptied them and doesn’t list them.`)} Save Garage counts these as empty and may put an outfit there (not tested on a PS5 yet).</p>` : ''}
+        : esc(`${nf.format(c.leftovers)} outfit slots hold a name but no garments: the game emptied them and doesn’t list them.`)} Wysprit Mod Menu counts these as empty and may put an outfit there (not tested on a PS5 yet).</p>` : ''}
       <p class="note of-flow">Tick the outfits you want below, then add them: each goes into a free outfit slot when you save edits.</p>
       <div class="row of-acts"><button class="btn small primary" data-act="of-these" data-who="${who}" ${addWhy ? 'aria-disabled="true" aria-describedby="of-these-why"' : ''}>${esc(addLabel)}</button>
         <button class="btn small" data-act="of-all" ${leftAll ? '' : 'disabled'}>Add all saved outfits</button>
@@ -6400,16 +6400,16 @@
   const GA_LEGEND = {garage_seen: 'Its kind of vehicle is parked in garages the game wrote.', garage_unseen: 'Never seen in a garage the game wrote: it may not spawn.',
     edition: 'Edition, GTA+ or pack vehicle.', record: 'Comes with a complete stock or saved parts record so the car spawns with wheels, doors and bodywork.',
     norecord: 'No game save has a parts record for it yet, so it arrives without wheels. Only with Experimental on.',
-    police: 'Can be added with a patrol car’s markings and light bar, as Neon Tide adds it. Pick the car, then choose the police look. Tested on a PS5: both cars arrive with the police look and can be fuelled. Save Garage adds them without a tracker, so a mod shop should customise them. Tested on a PS5: a mod shop took cars Save Garage added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).',
+    police: 'Can be added with a patrol car’s markings and light bar, as Neon Tide adds it. Pick the car, then choose the police look. Tested on a PS5: both cars arrive with the police look and can be fuelled. Wysprit Mod Menu adds them without a tracker, so a mod shop should customise them. Tested on a PS5: a mod shop took cars Wysprit Mod Menu added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).',
     variant: 'One of the game’s own police cars (its Law & Order set), from research by someasshole. Added the police look’s way, without the tracker the game gives it. Only with Experimental on.',
     config: 'One of the game’s own police or emergency car looks, read from the game’s vehicle data. Added the police look’s way, without a tracker. Only with Experimental on.',
     slicktop: 'A police car with no roof light bar.'};
   // the police variants (garage.py POLICE VARIANTS): the game's own police looks, each a catalogue row of its own with
-  // Experimental on, said tested or not as a PS5 showed it (ps5 'savegarage': added by Save Garage and tested on the
+  // Experimental on, said tested or not as a PS5 showed it (ps5 'savegarage': added by Wysprit Mod Menu and tested on the
   // owner's PS5, 5 Dec 2026: the Enforcer Coquette, the Valiant Tempesta and the '19 Buffalo slicktop, config 7)
   const gaVariant = (m, id) => (m?.policeVariants || []).find(v => v.id === id);
   const GA_VARIANT_PS5 = 'Tested on PS5';
-  const GA_VARIANT_PS5_WHY = 'Added by Save Garage and tested on a PS5: delivered and working.';
+  const GA_VARIANT_PS5_WHY = 'Added by Wysprit Mod Menu and tested on a PS5: delivered and working.';
   const GA_VARIANT_UNTESTED = 'Not tested on a PS5 yet';
   // a model the engine adds only with experimental (garage.py no_parts_record): it would go in without a record, which
   // spawns without wheels (the Jugular, Discord "Jugular gifted"); the curated special vehicles keep their own section
@@ -6546,7 +6546,7 @@
   }
   const gaStandout = (X, a) => a.standout && X.standouts.get(a.model + ':' + a.standout);
   const gaStandoutGarage = g => !g.ambient && !g.planned && g.kind === 'garage';
-  // a property's name: the game's or Save Garage's where one is known, else null (the page then says Garage or Property)
+  // a property's name: the game's or Wysprit Mod Menu's where one is known, else null (the page then says Garage or Property)
   function gaPropName(p) {
     const lab = String(p?.label || '');
     if (!p || /^(Garage|Property) [0-9a-f]{8}$/.test(lab)) return null;
@@ -6729,7 +6729,7 @@
   const geBtn = (id, label) => `<button type="button" class="btn small quiet ge-open" data-act="ge-open" data-car="${esc(id)}" title="Mod shop"${label ? ` aria-label="${esc(`${T('Mod shop')}: ${label}`)}"` : ''}>${ic('wrench')}<span class="btn-lbl">Mod shop</span></button>`;
   // a model's picture alone (inside another button: the Mod shop's car cards), or its class icon
   const gaPicImg = m => { const x = gaArt(m); return x ? `<img class="ge-card-pic" src="art/vehicles/${esc(x[1])}" alt="" width="${x[2]}" height="${x[3]}" loading="lazy" decoding="async">` : `<span class="ge-card-pic is-fallback">${ic(gaIcon(m))}</span>`; };
-  // a vehicle's View in 3D button (the Save Garage assets' model of that model hash), or ''
+  // a vehicle's View in 3D button (the Wysprit Mod Menu assets' model of that model hash), or ''
   const gaM3d = (m, config = null) => (m?.model ? m3dBtn('vehicle', m.model, {title: m.label || m.name || m.model, sub: m.class ? T(gaClass(m.class)) : '', config}) : '') || '';
   const gaVehicles = (file, plan) => (S.garage[file].vehicles || []).length + Object.keys(gaDraft(file).add).length - Object.keys(gaDraft(file).remove || {}).length;
 
@@ -6784,13 +6784,13 @@
   }
 
   // the tracker removal (garage.py TRACKER REMOVAL, garagetracker.py; 1.48.0): the values Randy's optional mission
-  // "¡Dale Mamba!" writes, so a mod shop customises a car with an advanced tracker (a car Save Garage added among them)
+  // "¡Dale Mamba!" writes, so a mod shop customises a car with an advanced tracker (a car Wysprit Mod Menu added among them)
   // before it. PS5-tested on a Chapter 3 save (4 Dec 2026); whether Randy offers the mission afterwards isn't known yet.
   // A switch while the save can take it; otherwise it says why not (read() gives the state)
   const GA_TRACKER_STATE = {unlocked: 'Already unlocked in this save.',
     done: 'Randy’s Mamba mission is done in this save, so the game has unlocked it already.',
     too_early: 'Not available yet: this save is from before Randy’s showroom contact.',
-    layout: 'This save’s unlock lists don’t look the way Save Garage expects, so this is left alone.'};
+    layout: 'This save’s unlock lists don’t look the way Wysprit Mod Menu expects, so this is left alone.'};
   function gaTracker(s) {
     const G = S.garage[s.file], g = gaDraft(s.file), st = G.tracker?.state;
     if (!st) return '';
@@ -6801,7 +6801,7 @@
       ${GA_TRACKER_STATE[st] ? `<p class="note ga-tracker-state">${GA_TRACKER_STATE[st]}</p>` : ''}</div>`;
   }
   // a car's tracker (garage.py TRACKERS and REMOVE TRACKER; 1.50.0, Discord: mr.moony_'s Police '19 Buffalo, a V-STR):
-  // a word in the car's record and, on some cars, one row under it, which a mod shop refuses. Save Garage adds cars
+  // a word in the car's record and, on some cars, one row under it, which a mod shop refuses. Wysprit Mod Menu adds cars
   // without one now, and "untrack" takes one out of a car parked in a garage (read()'s trackerKind, trackerEdit and
   // trackerWhy). someasshole tested taking both out on a PS5; Save Garage's own edits were tested on the owner's PS5 on
   // 5 Dec 2026: a Toros, a V-STR and a Police '19 Buffalo added before Randy's Mamba mission, and Remove tracker on a
@@ -6809,10 +6809,10 @@
   // tracker message. Replaces 1.50.0's first note (a mod shop won't take police or emergency cars at all), a guess
   const GA_TRACKER_KIND = {advanced: 'This car has an advanced tracker, so a mod shop can refuse it.',
     integrated: 'This car has a standard tracker, so a mod shop can refuse it.'};
-  const GA_TRACKER_ADDS = 'Save Garage adds it without a tracker, so a mod shop should customise it.';
-  const GA_TRACKER_TESTED = 'Tested on a PS5: a mod shop took cars Save Garage added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).';
-  const GA_TRACKER_WHY = {not_parked: 'Save Garage takes a tracker out only of a car parked in one of your garages.'};
-  const GA_TRACKER_CANT = 'Save Garage can’t take this tracker out: the car’s record isn’t laid out the way it expects.';
+  const GA_TRACKER_ADDS = 'Wysprit Mod Menu adds it without a tracker, so a mod shop should customise it.';
+  const GA_TRACKER_TESTED = 'Tested on a PS5: a mod shop took cars Wysprit Mod Menu added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).';
+  const GA_TRACKER_WHY = {not_parked: 'Wysprit Mod Menu takes a tracker out only of a car parked in one of your garages.'};
+  const GA_TRACKER_CANT = 'Wysprit Mod Menu can’t take this tracker out: the car’s record isn’t laid out the way it expects.';
   // the note on a car with a tracker: what it has, or that it comes out with this edit, and why not when it can't
   function gaTrackerNote(file, v) {
     if (!v?.trackerKind) return '';
@@ -6923,7 +6923,7 @@
     const warn = [];
     if (z.limit && z.add && z.size > z.limit) warn.push(`<div class="callout danger">${esc(`The Autosave can hold at most ${mb(z.limit)} MB. That’s more than the Autosave can take. Pick fewer cars and garages, or add them to a manual save instead.`)}</div>${autosaveNote(s.file)}`);
     if (cars > max) warn.push(`<div class="callout danger">${esc(`More than the ${nf.format(max)} vehicles the phone lists. Pick fewer cars.`)}</div>`);
-    if (slots != null && slots > itemMax) warn.push(`<div class="callout danger">${esc(`There isn’t room in the inventory for all of these. Save Garage fills a character’s inventory up to ${nf.format(itemMax)} slots, the most a save has been tested with on a PS5. Pick fewer.`)}</div>`);
+    if (slots != null && slots > itemMax) warn.push(`<div class="callout danger">${esc(`There isn’t room in the inventory for all of these. Wysprit Mod Menu fills a character’s inventory up to ${nf.format(itemMax)} slots, the most a save has been tested with on a PS5. Pick fewer.`)}</div>`);
     return `<div class="wd-stats ga-hud">${tiles.join('')}</div>${warn.join('')}`;
   }
 
@@ -6955,7 +6955,7 @@
     const extra = (v.installedParts || []).length;
     if (extra && !open) pills.push(`<span class="ga-mod-chip is-part">${esc(extra === 1 ? '1 part' : `${extra} parts`)}</span>`);
     // the red tag (garage.py RED TAG): the bit the game sets on a car it hasn't registered to the player, which
-    // Save Garage 1.42.2 to 1.44.1 wrote on every car it added; only an added car's can be cleared here
+    // Wysprit Mod Menu 1.42.2 to 1.44.1 wrote on every car it added; only an added car's can be cleared here
     // (1.46.0: no red tag chip. A PS5 test showed that bit doesn't cause the red tag: a car added the 1.44.1 way, with
     // it set, had no tag and took mods. Cars added by 1.42.2 and later aren't tagged; see GA_TAG_NOTE.)
     return pills.length ? `<div class="ga-car-meta">${pills.join('')}</div>` : '';
@@ -7011,10 +7011,10 @@
   }
   // the red tag, after the 1.45.0 PS5 test (a car added the 1.44.1 way had no tag and took mods): what to do about an
   // old car that has one. The 1.45.0 bar and per-car button that cleared a save bit are gone: that bit isn't the cause.
-  const GA_TAG_NOTE = 'Cars added by Save Garage 1.42.2 or later don’t get the red tag. If a car added by an older version has one and can’t be customised, remove it here and add it again.';
+  const GA_TAG_NOTE = 'Cars added by Wysprit Mod Menu 1.42.2 or later don’t get the red tag. If a car added by an older version has one and can’t be customised, remove it here and add it again.';
   const GA_TAG_HELP = {
-    added: 'Earlier Save Garage versions and other editors set a flag on the cars they added that the game sets only on a car it hasn’t registered to you. It is the likeliest cause of the red tag that stops a car being customised.',
-    game: 'The game itself set this flag. Save Garage leaves it alone.'};
+    added: 'Earlier Wysprit Mod Menu versions and other editors set a flag on the cars they added that the game sets only on a car it hasn’t registered to you. It is the likeliest cause of the red tag that stops a car being customised.',
+    game: 'The game itself set this flag. Wysprit Mod Menu leaves it alone.'};
   function gaTagBar(file, plan) {
     const G = S.garage[file], g = gaDraft(file);
     const cars = [...plan.spots.values()].map(o => o.car?.v).filter(v => v && v.untagEdit && v.key && !g.remove[v.spotId] && !g.replace[v.spotId]);
@@ -7113,7 +7113,7 @@
         dirtyCar ? '<span class="ga-flag new">Will be changed</span>' : '',
         c?.v && c.v.modded ? `<span class="ga-flag is-modded"${c.v.slotModel ? ` title="${esc(`${T('Its inventory slot is for another model:')} ${c.v.slotModel}`)}"` : ''}>Modded</span>` : '',
       ].filter(Boolean).join('');
-      // a car of a model Save Garage no longer adds (garage.py HELD BACK: the CR5013 crashed the game when called): say
+      // a car of a model Wysprit Mod Menu no longer adds (garage.py HELD BACK: the CR5013 crashed the game when called): say
       // so on the car, which Remove takes out
       const meta = (c?.v && !rm && !rep ? gaCarMeta(s.file, c.v, open) : '')
         + (c?.v?.heldBack && !rm && !rep ? `<p class="note warn ga-car-meta ga-held">${GA_HELD}</p>` : '')
@@ -7289,7 +7289,7 @@
   // a plate field: the two halves, the emblem between them, and the plate as the game will show it. A parked car's
   // (garage.py can change it where read() says plateEdit: a car in a garage spot whose record holds its plate) shows its
   // plate, its halves in the fields when the plate is in the game's layout; the change goes in the draft as {key, from,
-  // to} by the car's record id. A car the Garage adds with a record gets Save Garage's SAV  GAR, or the plate written here
+  // to} by the car's record id. A car the Garage adds with a record gets Wysprit Mod Menu's SAV  GAR, or the plate written here
   function gaPlateField(o) {
     const {id, data, l, r, pic, describe, hold = ''} = o;
     const half = (side, value, label, ph) => `<label><span class="vh">${label}</span><input type="text" id="${id}-${side}" ${data} data-half="${side}" value="${esc(value)}"
@@ -7308,10 +7308,10 @@
   const gaNoPlate = (v, id = '') => `<span class="ga-mini-plate is-none"${id ? ` id="${id}"` : ''} title="${esc(T(GA_NO_PLATE_HELP[gaNoPlateKind(v)]))}">${esc(GA_NO_PLATE[gaNoPlateKind(v)])}</span>`;
   // why a parked car's plate can't be changed here (garage.py _plates' why)
   const GA_PLATE_WHY = {
-    not_parked: 'Save Garage changes the plate of a car in one of your garage spots. This one stands somewhere else, such as a safehouse’s parking, so its plate is left as it is. Park it in a garage spot and save in the game, then you can change it.',
+    not_parked: 'Wysprit Mod Menu changes the plate of a car in one of your garage spots. This one stands somewhere else, such as a safehouse’s parking, so its plate is left as it is. Park it in a garage spot and save in the game, then you can change it.',
     no_record: 'This car has no car record yet, so it has no plate in the save. The game gives it one the first time it comes out. Park it in a garage and save in the game, then you can change it.',
-    shared: 'Another car shares this car’s record, so Save Garage leaves its plate alone.',
-    layout: 'This car’s record isn’t laid out the way the game writes one, so Save Garage leaves its plate alone.'};
+    shared: 'Another car shares this car’s record, so Wysprit Mod Menu leaves its plate alone.',
+    layout: 'This car’s record isn’t laid out the way the game writes one, so Wysprit Mod Menu leaves its plate alone.'};
   function gaPlateCtl(file, v, sid) {
     if (!v.plateEdit || !v.key) return '';
     const p = gaDraft(file).plates[v.key], k = esc(v.key), h = p ? gaParsePlate(p.to) : gaHalves(v.plate) || {l: '', r: ''};
@@ -7492,7 +7492,7 @@
         <p>Puts a car in a free spot, as the game parks one. Where a save holds a record of the model’s look and parts, the car comes with it. A car added with a record was tested on a PS5: the game delivered it when asked. Without one, the game has to make the record when the car first comes out, which a PS5 test still has to show.</p>
         <p>Turbo, transmission and nitrous work on parked cars under Your garages — confirmed on a PS5. Newly added cars and engine stages aren’t supported yet.</p></div>
       ${expOn
-        ? `<div class="callout danger">${esc('With Experimental on, the picker also lists vehicles the game keeps no story-mode way to own — aircraft, boats, construction machines, military and emergency vehicles. A car added from one has no wheels until the game rebuilds it, which it can’t do for these, and adding one can make GTA VI refuse to load the save. Save Garage keeps a backup, but add one at a time and load the game to check before you rely on it.')}</div>`
+        ? `<div class="callout danger">${esc('With Experimental on, the picker also lists vehicles the game keeps no story-mode way to own — aircraft, boats, construction machines, military and emergency vehicles. A car added from one has no wheels until the game rebuilds it, which it can’t do for these, and adding one can make GTA VI refuse to load the save. Wysprit Mod Menu keeps a backup, but add one at a time and load the game to check before you rely on it.')}</div>`
         : unseenHeld ? `<div class="callout">${esc('Some vehicles aren’t shown — aircraft, boats, trains, military, emergency and other kinds never kept in a game garage. The game has no story-mode way to own them, so a car added from one spawns with no wheels and can stop the save loading. Turn on Experimental under Garages and properties to add one anyway.')}</div>` : ''}
       ${!repFor ? gaBlockNote(s.file, plan) : ''}
       ${repGoes}${goes}${pickList}
@@ -7571,7 +7571,7 @@
     const picks = Object.entries(g.add).filter(([, a]) => a.standout).sort((p, q) => p[1].uid - q[1].uid);
     return `<div class="group ga-standouts" id="ga-standouts"><div class="section-head"><h3>Standout vehicles</h3>${riskTag('experimental')}
         <p>The game’s standout looks of ordinary cars, each with its own parts and wheels, from DKSus17’s research. Each recipe is checked before anything is written, and each car goes in without a tracker, into a free spot of a garage you already own. Police standouts are under Police & emergency.</p>
-        <p>Tested on a PS5 by DKSus17 (4 December 2026, firmware 14.40): all of these loaded, worked and stayed after saving and reloading, added by an earlier Save Garage. This version adds them the same way but without a tracker, which a PS5 has not shown yet. Photos by DKSus17.</p></div>
+        <p>Tested on a PS5 by DKSus17 (4 December 2026, firmware 14.40): all of these loaded, worked and stayed after saving and reloading, added by an earlier Wysprit Mod Menu. This version adds them the same way but without a tracker, which a PS5 has not shown yet. Photos by DKSus17.</p></div>
       ${exp ? '' : `<div class="callout ga-target" id="so-exp-note"><span>Standout vehicles are added only with Experimental on. Turn it on under Garages and properties to add them.</span><button type="button" class="btn small primary" data-act="ga-sub" data-sub="props">Garages and properties</button></div>`}
       ${garages.length ? '' : '<div class="callout ga-target"><span>No free spot in a garage you own. Give a garage under Garages and properties first.</span><button type="button" class="btn small primary" data-act="ga-sub" data-sub="props">Garages and properties</button></div>'}
       ${gaPickList(s, plan, picks, 'so')}
@@ -7862,7 +7862,7 @@
     const clear = picks.length ? `<button type="button" class="btn small quiet" data-act="ga-pol-clear">${esc(T(`Clear these picks (${nf.format(picks.length)})`))}</button>` : '';
     const hint = !repMode && capNow > 0 && miss.length > capNow ? `<span class="gp-bulk-note">${esc(T(`Only ${nf.format(capNow)} fit now: free spots and the ${nf.format(G.maxVehicles || 40)}-vehicle limit.`))}</span>` : '';
     return `<div class="group gp"><div class="section-head"><h3>Police and emergency vehicles</h3>${riskTag('caution')}
-        <p>Every police and emergency look Save Garage can add: a patrol car’s or the game’s own police parts (light bar where it has one, markings, lamps) on the normal car, so it takes fuel and a mod shop can work on it. Each goes in without a tracker. Pick a spot for it under Cars to add, as in Add a car.</p>
+        <p>Every police and emergency look Wysprit Mod Menu can add: a patrol car’s or the game’s own police parts (light bar where it has one, markings, lamps) on the normal car, so it takes fuel and a mod shop can work on it. Each goes in without a tracker. Pick a spot for it under Cars to add, as in Add a car.</p>
         <p>Tested on a PS5: the Police ’19 Buffalo and Police Tempesta, the Enforcer Coquette, the Valiant Tempesta and the ’19 Buffalo slicktop (config 7) are delivered and work, and Remove tracker works on them. The other looks are not tested yet.</p>
         <p>The Police Lowline was tested on a PS5 by NexusRisen: delivered, takes fuel, and an auto body shop customised it.</p></div>
       ${expOn || !nExp ? '' : `<div class="callout ga-target" id="gp-exp-note"><span>${esc(`${nf.format(nExp)} of these are the game’s own police and emergency looks, added only with Experimental on. Turn it on under Garages and properties to add them.`)}</span><button type="button" class="btn small primary" data-act="ga-sub" data-sub="props">Garages and properties</button></div>`}
@@ -7881,7 +7881,7 @@
   const GP = {viewer: null, el: null, key: '', fail: '', busy: false, ctl: null, msg: '', err: false, info: null};
   const LIVERY_SLOT = '805d8f10';                 // joaat('livery'): the mod slot a livery part goes in
   const gpAuto = () => !matchMedia('(pointer: coarse)').matches && matchMedia('(min-width: 900px)').matches && !navigator.connection?.saveData;
-  // what the editor shows for a look: the Save Garage assets' car in the look's configuration, a single-file model of
+  // what the editor shows for a look: the Wysprit Mod Menu assets' car in the look's configuration, a single-file model of
   // the car, or nothing (with why)
   function gpSource(look) {
     const r = m3dFor('vehicle', look.model);
@@ -7926,7 +7926,7 @@
     const dis = loaded && !GP.busy ? '' : 'disabled';
     const tool = (a, label, icon) => `<button type="button" class="btn small quiet" data-act="ga-pol-3d" data-do="${a}" ${dis}>${icon}${label}</button>`;
     // the configuration shown is another look of this section (pull request #132): a button adds that one, as its card
-    // does. Only a look Save Garage has (garage.py POLICE VARIANTS), never a part list read from the 3D assets
+    // does. Only a look Wysprit Mod Menu has (garage.py POLICE VARIANTS), never a part list read from the 3D assets
     const cfgLook = src.gv && src.cfg != null ? gpLooks(G).find(x => x.model === look.model && x.configExact && String(x.config) === String(src.cfg) && x.id !== look.id && (!x.experimental || gaExpOn(s.file))) : null;
     return `<section class="gp-editor" id="gp-editor" aria-labelledby="gp-ed-h">
       <div class="gp-ed-head"><h4 class="ga-sub" id="gp-ed-h">3D preview</h4><span class="gp-ed-name" data-no-i18n>${esc(look.label)}</span></div>
@@ -8217,7 +8217,7 @@
       : car.kind === 'car' && !car.v.modEdit ? ({not_parked: 'This car isn’t parked in a garage spot, so its mods can’t be changed here.',
       no_record: 'This car has no record yet, so there is nothing to write its mods into. Call it once in the game and park it in a garage.',
       shared: 'Another car shares this car’s record, so its mods are left alone.', street_record: 'The game holds this car’s record in its street form, so its mods are left alone. Park it in a garage in the game and save.',
-      layout: 'This car’s record doesn’t look the way Save Garage expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.'}[car.v.modWhy] || 'This car’s mods can’t be changed.')
+      layout: 'This car’s record doesn’t look the way Wysprit Mod Menu expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.'}[car.v.modWhy] || 'This car’s mods can’t be changed.')
       : car.kind === 'add' && !canWrite ? 'A car added without a record has no parts to change. Pick the car record for it under Add a car.' : '';
     const picks = gePicks(s.file, car), view = slots ? geView(s.file, car, slots) : {};
     const dis = loaded && !GE.busy ? '' : 'disabled';
@@ -8639,7 +8639,7 @@
   }
   // a plate typed into its halves: capitals, as the game writes them; a space, or the third character typed at the end
   // of the left half, goes on to the right half. Halves garage.py takes go in the draft at once (the save's own plate,
-  // or nothing typed: no change for a parked car; nothing typed: Save Garage's SAV  GAR for a car added), and the plate
+  // or nothing typed: no change for a parked car; nothing typed: Wysprit Mod Menu's SAV  GAR for a car added), and the plate
   // the game will show follows them; anything else shows why and waits. Leaving the plate (not for its other half) puts
   // the last good plate back. Nothing else on the page is drawn again, so the keyboard stays where it is
   const gaPlateHalves = el => { const box = el.closest('.ga-plate'); return box ? [box, ...box.querySelectorAll('input[data-half]')] : []; };
@@ -8670,7 +8670,7 @@
     } else if (!problem && a) {
       if (none) delete a.plate; else a.plate = gaPlateText(l, r);
     }
-    // the plate the game will show: the one typed, else the save's (a parked car) or Save Garage's (a car added)
+    // the plate the game will show: the one typed, else the save's (a parked car) or Wysprit Mod Menu's (a car added)
     const pv = box.querySelector('.ga-plate-pv');
     if (pv) pv.innerHTML = gaPlatePic(none ? (v ? v.plate || '' : (a && gaStandout(gaIndex(G), a)?.plate) || GA_DONOR) : gaLay(l, r));
     if (v) {                                    // Will be changed, mini plate badge, Reset button and Customize edit count
@@ -8712,7 +8712,7 @@
     const [box, L, R] = gaPlateHalves(el);
     if (!G || !box || !L || !R || (to && box.contains(to))) return;
     const g = gaDraft(s.file), l = L.value.toUpperCase(), r = R.value.toUpperCase(), pick = el.dataset.gaPickPlate !== undefined;
-    if (!l && !r ? pick : !gaPlateProblem(l, r)) return;      // nothing typed: a car added keeps Save Garage's plate
+    if (!l && !r ? pick : !gaPlateProblem(l, r)) return;      // nothing typed: a car added keeps Wysprit Mod Menu's plate
     let h = {l: '', r: ''};
     if (el.dataset.gaPickPlate === undefined) {
       const v = (G.vehicles || []).find(x => x.key === el.dataset.gaPlate), p = v && g.plates[v.key];
@@ -8978,7 +8978,7 @@
     if (cur.size) d.collectibles = {categories: [...cur], card_items: 'skip', watch_items: 'skip', ...(exp.length ? {experimental: exp} : {})};
     else delete d.collectibles;
   }
-  // medals Save Garage 1.36 wrote: highestmedal 3 counted as gold, which the game reads as silver (activities2.py)
+  // medals Wysprit Mod Menu 1.36 wrote: highestmedal 3 counted as gold, which the game reads as silver (activities2.py)
   const oldSilver = l => (l?.medals?.silver || 0) > 0 && l.counter > l.done;
   // a medal line that reads done with courses below gold: Raise to gold writes them as a completed save holds them, the
   // shooting ranges' verified write; on race challenges (inferred) only to put right what 1.36 wrote
@@ -9200,7 +9200,7 @@
     let act;
     if (full && raise) act = `<button class="btn small pick${picked ? ' on' : ''}" data-act="line-pick" data-line="${esc(l.key)}" aria-pressed="${picked}">${picked ? 'Picked' : 'Raise to gold'}</button>`;
     else if (again && picked) act = `<button class="btn small pick on" data-act="line-pick" data-line="${esc(l.key)}" aria-pressed="true">Picked</button><small class="tested">Will be applied again.</small>`;
-    else if (again) act = `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="line-again" data-line="${esc(l.key)}">Apply again</button><small class="tested">This version of Save Garage writes more for this line.</small>`;
+    else if (again) act = `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="line-again" data-line="${esc(l.key)}">Apply again</button><small class="tested">This version of Wysprit Mod Menu writes more for this line.</small>`;
     else if (full) act = '<span class="done-mark">Done</span>';
     else if (!p) act = `<span class="why">${esc(LINE_WHY[l.key] || 'Not possible from the save yet.')}</span>`;
     else if (!lineReady(s.file, l.key)) act = '<span class="why">This part of the save can’t be read yet.</span>';
@@ -9209,7 +9209,7 @@
     const moved = a && a.value !== l.value;
     // 1.52.0 (#124): the races', drones' and ranges' own records only go into pools the game has made, which it does
     // when that series or range is first opened; say how many aren't there yet, so a line doesn't read complete in the
-    // game's Activities while Save Garage could write nothing for those
+    // game's Activities while Wysprit Mod Menu could write nothing for those
     const al = p?.[0] === 'act' ? (S.comp[s.file].activities2?.lines || []).find(x => x.key === p[1]) : null;
     const absent = Array.isArray(al?.records) ? al.records.filter(r => r && r.present === false).length : 0;
     const notYet = absent && (full || picked) ? `<small class="tested">${absent === 1 ? `1 of ${al.records.length} of its record lists isn’t in this save yet.` : `${nf.format(absent)} of ${al.records.length} of its record lists aren’t in this save yet.`} The game makes each one when you first open that race series or range. Open them in the game, save, download again and use Apply again.</small>` : '';
@@ -9307,7 +9307,7 @@
         + (picked ? (post ? `<fieldset class="me-modes"><legend class="vh">Which value to write</legend>${meMode(ev, 'read', mode)}${meMode(ev, 'delivered', mode)}</fieldset>` : '')
           + `<span class="note">Will be re-offered. Save edits to apply it.</span>` : '');
       else body = `<span class="why">${esc((state === 'done' && ME_DONE[ev.key]) || ME_STATE[state] || ME_STATE.unknown)}</span>`
-        + (!post && state === 'missed' ? `<span class="note">${esc(!exp || ev.reason === 'not_working' ? 'Save Garage can’t bring this one back yet: the record that would re-arm it is still unknown.'
+        + (!post && state === 'missed' ? `<span class="note">${esc(!exp || ev.reason === 'not_working' ? 'Wysprit Mod Menu can’t bring this one back yet: the record that would re-arm it is still unknown.'
           : ev.alreadyOn ? ME_AGAIN[ev.key] || '' : ERR.save_event_layout)}</span>` : '');
       const tag = can ? ` ${riskTag(ev.status === 'tested' || ME_TESTED[ev.key] ? 'tested' : exp ? 'experimental' : 'untested')}` : '';
       return `<div class="field me-event" data-state="${esc(state)}"><div class="name"><span data-no-i18n>${esc(ev.name)}</span>${tag}<span class="help">${esc(ME_HELP[ev.key] || '')}</span>${ME_NAME[ev.key] ? `<span class="help">${esc(ME_NAME[ev.key])}</span>` : ''}${can && ME_TESTED[ev.key] ? `<span class="help">${esc(ME_TESTED[ev.key])}</span>` : ''}</div>
@@ -9388,7 +9388,7 @@
     };
     const list = C.locations || [];
     return `<div class="group"><div class="section-head"><h3>Gang hideout watches</h3>${riskTag('experimental')}
-        <p>For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #116). The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage. This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.</p>
+        <p>For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #116). The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Wysprit Mod Menu. This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.</p>
         <p>Experimental: not tested on a PS5. Only the watch garments are removed; the gang operation itself isn’t changed. Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept (${nf.format((C.keep || []).length)} in this save). Keep a copy of this save.</p></div>
         <div class="fields">${list.length ? list.map(card).join('') : '<p class="note">No hideout in this save has a luxury watch left to pick up.</p>'}</div></div>`;
   }
@@ -9438,7 +9438,7 @@
         <p>Tested on a PS5 by NexusRisen: the save loads and plays. Not tested: whether the game still offers a recorded task, gives its reward, or carries on a side-mission strand. Keep a copy of the save.</p></div>
       <p class="note">${n('done')} done, ${n('offered')} on offer now, ${n('not_offered')} not offered yet, ${nf.format((C.count?.withdrawn || 0) + (C.count?.refused || 0))} closed in this save.</p>`;
     if (!exp) return `<div class="group">${head}<p class="why">Turn on “Include experiments” at the top of this tab to use it.</p></div>`;
-    if (!offered.length) return `<div class="group">${head}<p class="note">This save has no optional task on offer that Save Garage can record.</p></div>`;
+    if (!offered.length) return `<div class="group">${head}<p class="note">This save has no optional task on offer that Wysprit Mod Menu can record.</p></div>`;
     const row = x => `<label class="opt-row ot-row"><input type="checkbox" data-ot-task="${esc(x.id)}" ${picked.has(x.id) ? 'checked' : ''}>
         <span class="opt-text"><span data-no-i18n>${esc(x.title || x.id)}</span><small>${esc(OT_KIND[x.kind] || '')}</small></span></label>`;
     return `<div class="group">${head}
@@ -9638,7 +9638,7 @@
         <div class="inputs">${!vc.done_line && chosen.has('vc') ? '<span class="note">Will be completed. Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="vc">Undo</button>'
           : `<button class="btn small" data-act="act-line" data-value="vc" ${!vc.available || vc.done_line ? 'disabled' : ''}>${vc.done_line ? 'Done' : 'Apply'}</button>`}</div></div>` : '';
     const acts = `<div class="group"><div class="section-head"><h3>Activities</h3>${open.length > 1 ? '<button class="btn small" data-act="act-line" data-value="all">Complete all</button>' : ''}<p>Races, ranges, video games, pool, mini golf, drone trials and Bret’s target decks. Prize money and trophies for them aren’t given.</p></div>
-      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${nf.format(l.counter)} of ${nf.format(l.of)}. ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span></div>
+      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${nf.format(l.counter)} of ${nf.format(l.of)}. ${help(l)}${oldSilver(l) ? ' Wysprit Mod Menu 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span></div>
         <div class="inputs">${chosen.has(l.key) ? `<span class="note">${l.key === 'shootingranges' && d.activities2.courses ? (d.activities2.courses.length === 1 ? '1 course will get gold.' : `${nf.format(d.activities2.courses.length)} courses will get gold.`) : 'Will be completed.'} Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="${l.key}">Undo</button>`
           : canRaise(l) ? `<button class="btn small" data-act="act-line" data-value="${l.key}">Raise to gold</button>`
           : l.counter >= l.of && C.again?.[l.key] ? `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="act-line" data-value="${l.key}">Apply again</button>`
@@ -9757,7 +9757,7 @@
       ${bar != null ? `<span class="capbar" aria-hidden="true"><span style="--p: ${bar}%"></span></span>` : ''}<span class="was">${changed ? 'was ' + esc(was) : ''}</span></div>`;
   }
 
-  // the map's fog of war: every region Save Garage knows, with each named region marked visited (fog.py); or all but
+  // the map's fog of war: every region Wysprit Mod Menu knows, with each named region marked visited (fog.py); or all but
   // one named region the player hasn't visited and the map hasn't uncovered, left for the game to uncover (the trophy's
   // own moment)
   function mapGroup(s) {
@@ -9767,7 +9767,7 @@
     else if (F) {
       const todo = F.missing || F.visitedMissing;
       help = (F.known >= F.mapTotal ? `Clears the fog of war from the whole map, all ${nf.format(F.mapTotal)} regions. This save has ${nf.format(F.regions)} uncovered, and ${nf.format(F.missing)} are still covered.`
-        : `Clears the fog of war from the regions Save Garage knows so far, about ${nf.format(F.known)} of the map’s ${nf.format(F.mapTotal)}; the others stay covered until you explore them. This save has ${nf.format(F.regions)} uncovered, and ${nf.format(F.missing)} of the known ones are still covered.`)
+        : `Clears the fog of war from the regions Wysprit Mod Menu knows so far, about ${nf.format(F.known)} of the map’s ${nf.format(F.mapTotal)}; the others stay covered until you explore them. This save has ${nf.format(F.regions)} uncovered, and ${nf.format(F.missing)} of the known ones are still covered.`)
         + ' Every named region is marked as visited too, as the game does when it has revealed the whole map itself.';
       ctl = d.fog === 'known' ? '<span class="note">Will be revealed. Save edits to apply it.</span> <button class="btn small" data-act="world-undo" data-what="fog">Undo</button>'
         : `<button class="btn small" data-act="world-fill" data-what="fog" ${todo ? '' : 'disabled'}>${todo ? 'Reveal the map' : F.known >= F.mapTotal ? 'Whole map revealed' : 'All known regions revealed'}</button>`;
@@ -10014,7 +10014,7 @@
       if (!S.tpMap) {
         const P = tpTeleport(slotOf(S.slot) || {});
         S.tpMap = {mode: 'loading'};
-        if (!S.models3d && tpView() === 'detail') await m3dLoad().catch(() => {});  // the Save Garage assets address: the game's city models for the detailed map, when it has them
+        if (!S.models3d && tpView() === 'detail') await m3dLoad().catch(() => {});  // the Wysprit Mod Menu assets address: the game's city models for the detailed map, when it has them
         const start = S.tpStart; S.tpStart = null;
         S.tpMap = await S.tpData.m.createMap(host, S.tpData.d, {
           view: tpView(), start,
@@ -10102,7 +10102,7 @@
     const cells = LEVELS.map(a => {
       const x = c.levels[a], now = x.value + 1, max = x.max + 1, v = dl[a] != null ? dl[a] + 1 : now, id = `w-${a}-${key}`;
       const btn = (by, icon, text, off) => `<button type="button" id="${id}-${by > 0 ? 'up' : 'down'}" data-act="lvl-step" data-for="${id}" data-by="${by}" aria-labelledby="${id}-${by > 0 ? 'up' : 'down'} ${id}-l" ${off ? 'disabled' : ''}>${ic(icon)}<span class="vh">${text}</span></button>`;
-      // a level past what Save Garage writes (Jason's strength 5 from an older version) still shows as it is
+      // a level past what Wysprit Mod Menu writes (Jason's strength 5 from an older version) still shows as it is
       return `<div class="cell lvl ${dl[a] != null ? 'changed' : ''}">${ring({label: `<span id="${id}-l">${LEVEL_LABEL[a]}</span>`, icon: LEVEL_ICON[a], level: v, max: Math.max(max, v), labelFor: id, changed: dl[a] != null})}
         <span class="stepper">${btn(-1, 'minus', 'Lower', v <= 1)}<input id="${id}" type="number" min="1" max="${max}" step="1" value="${v}" data-world="${a}" data-who="${key}" data-init="${now}" data-was="${now}"><span class="of" aria-hidden="true">/${max}</span>${btn(1, 'plus', 'Raise', v >= max)}</span>
         <span class="was">${dl[a] != null ? 'was ' + now : ''}</span></div>`;
@@ -10117,7 +10117,7 @@
     const stuck = LEVELS.filter(a => c.levels[a].stuck);
     const fixed = stuck.length && stuck.every(a => dl[a] === c.levels[a].max);
     const fix = !stuck.length ? '' : fixed ? ' <span class="note">Will be fixed. Save edits to apply it.</span>'
-      : ` <span class="note">This level is above what Save Garage writes, which can leave it stuck in the game.</span> <button class="btn small primary" data-act="world-fill" data-what="levelsFix" data-who="${key}">Fix the level</button>`;
+      : ` <span class="note">This level is above what Wysprit Mod Menu writes, which can leave it stuck in the game.</span> <button class="btn small primary" data-act="world-fill" data-what="levelsFix" data-who="${key}">Fix the level</button>`;
     return worldField(name, 'experimental', help,
       `<div class="levels">${cells}</div><div class="world-acts"><button class="btn small" data-act="world-fill" data-what="levels" data-who="${key}" ${atMax ? 'disabled' : ''}>Max all</button>${fix}</div>`);
   }
@@ -10130,7 +10130,7 @@
     if (!x) return '';
     const top = L.weightMax ?? x.max, pick = dl.weight, cur = pick ?? x.value;
     const opts = Array.from({length: top + 1}, (_, v) => `<button type="button" class="btn small${cur === v ? ' primary' : ''}" data-act="world-fill" data-what="weight" data-who="${key}" data-to="${v}" aria-pressed="${cur === v}">${v + 1}</button>`).join(' ');
-    const lost = x.consistent ? '' : ` A strength change by an older Save Garage took the weight out of the body value. Choose ${x.value + 1} again to put it back.`;
+    const lost = x.consistent ? '' : ` A strength change by an older Wysprit Mod Menu took the weight out of the body value. Choose ${x.value + 1} again to put it back.`;
     const help = `Weight level ${x.value + 1} of ${top + 1}. The game keeps it beside strength and adds it to the body value its stats page shows as Body Shape, so changing strength here keeps it. ${top + 1} is the highest a game-written save holds. Not tested on a PS5 yet.` + lost;
     const note = pick != null ? ` <span class="note">Will be set to ${pick + 1}. Save edits to apply it.</span> <button class="btn small" data-act="world-undo" data-what="weight" data-who="${key}">Undo</button>` : '';
     return worldField('Weight', 'experimental', help, `<div class="world-acts">${opts}${note}</div>`);
@@ -10179,7 +10179,7 @@
       worn: `Wears the vest now: armour ${nf2.format(V.armour)} of ${nf2.format(V.max)}.` + (V.armour < V.max ? ' Fill armour above tops it up.' : ''),
       stored: `Isn’t wearing the vest now. The game keeps ${nf2.format(V.armour)} of ${nf2.format(V.max)} armour for it and shows armour only while the vest is on: put it on at a wardrobe in the game.`
         + (V.armour < V.max ? ' Fill armour above fills the kept armour.' : ''), no_vest: ERR.save_no_vest}[V.state]
-      || 'The armour in this save doesn’t look the way Save Garage expects, so it is left alone.';
+      || 'The armour in this save doesn’t look the way Wysprit Mod Menu expects, so it is left alone.';
     rows += worldField('Vest', 'tested', vhelp, V.state !== 'can_add' ? '' : dc.vest ? pending('vest', 'Will be added.')
       : `<button class="btn small" data-act="world-fill" data-what="vest" data-who="${c.key}">Add a vest</button>`);
     // put the vest on in the save: writes the two marks a worn vest has (EquippedFlags and the vest in the outfit worn now)
@@ -10221,7 +10221,7 @@
     if (R.problem) {
       help = (R.value != null ? `Now ${R.value}. ` : '') + (ERR['save_' + R.problem] || ERR.save_layout_changed);
       if (canForce) {
-        help += ` Save Garage can override that and max the relationship out to ${lvl}/${lvl}. Confirmed working on a PS5 — it stays unlocked until the game re-locks it (replaying the final mission locks it back in).`;
+        help += ` Wysprit Mod Menu can override that and max the relationship out to ${lvl}/${lvl}. Confirmed working on a PS5 — it stays unlocked until the game re-locks it (replaying the final mission locks it back in).`;
         ctl = d.relationshipForce
           ? `<span class="note">Will be maxed out to ${lvl}/${lvl}. Save edits to apply it.</span> <button class="btn small" data-act="world-undo" data-what="relationshipForce">Undo</button>`
           : `<button class="btn small" data-act="world-fill" data-what="relationshipForce">Max it out (${lvl}/${lvl})</button>`;
@@ -10248,7 +10248,7 @@
       + (PROFILE_PS5[c.key] ? ' ' + PROFILE_PS5[c.key] : '')
       + (c.profileLevel != null ? ` Its level is ${nf.format(c.profileLevel)}.` : '')
       + (c.profileHeld ? ' The level counts the breaking points the game warns of: at 3 the game says the profile is now irredeemable and that this is permanent, so a new score alone doesn’t change the profile shown.'
-        + ` Save Garage can override that: it sets the level back to ${nf.format(P.profileForceLevel ?? 0)}, as in every save that never broke, and the score to the profile picked here, or Professional (+4) if none is picked.`
+        + ` Wysprit Mod Menu can override that: it sets the level back to ${nf.format(P.profileForceLevel ?? 0)}, as in every save that never broke, and the score to the profile picked here, or Professional (+4) if none is picked.`
         + ' Experimental and not tested on a PS5: the game may still keep the profile irredeemable, or count the breaking points again.' : '');
     const force = !c.profileHeld ? '' : dc.profileForce
       ? `<span class="note">The level will be set to ${nf.format(P.profileForceLevel ?? 0)}. Save edits to apply it.</span> <button class="btn small" data-act="world-undo" data-what="profileForce" data-who="${c.key}">Undo</button>`
@@ -10443,7 +10443,7 @@
     platinum: 'The PS5 awards this once every other trophy is earned, so there is nothing in the save to set.',
     waink: 'The save doesn’t record which spots are scanned, so this can’t be set here.',
     gangs: 'A gang clear is written in several places and hands out its own rewards, so it isn’t safe to set here.',
-    mirror: 'This tracks your Criminal Profile, which looks like the trophy mirror Save Garage never edits.',
+    mirror: 'This tracks your Criminal Profile, which looks like the trophy mirror Wysprit Mod Menu never edits.',
     gym: 'The World tab takes Lucia’s strength to level 5 and Jason’s to level 4. Jason’s last level has to come from the gym in the game, because a level 5 written into the save gets stuck.',
     cards: 'The game counts a card set once you hold its cards and complete it. Marking cards found in the Completion tab doesn’t give you the cards, so on a PS5 this trophy stayed at 0 of 3. Collect the cards in the game.'};
   const TROPHY_REASON_ORDER = ['story', 'oneoff', 'gym', 'cards', 'money', 'hundred', 'waink', 'gangs', 'mirror', 'platinum'];
@@ -10652,7 +10652,7 @@
     const target = sendTarget(st);
     return `<div class="panel"><h2 class="h3">Send to another account on this PS5</h2>
       <p class="detail">The saves are signed for the account you pick, through GarlicSaves, before they go to the PS5. The account you downloaded from keeps its own saves.</p>
-      <p class="note">Signing keeps each save’s encrypted image as it is, so Save Garage can check the size it declares for one copy only, not every save it signs.</p>
+      <p class="note">Signing keeps each save’s encrypted image as it is, so Wysprit Mod Menu can check the size it declares for one copy only, not every save it signs.</p>
       <div class="saves" role="group" aria-label="Send to"><button class="save" data-act="sendto" data-user="" aria-pressed="${!target}"><span class="t" data-no-i18n>${esc(st.user?.name || '')}</span></button>${others.map(u => `
         <button class="save" data-act="sendto" data-user="${esc(u.id)}" aria-pressed="${target?.id === u.id}"><span class="t" data-no-i18n>${esc(u.name)}</span></button>`).join('')}</div></div>`;
   }
@@ -10661,10 +10661,10 @@
   // this download that a PS Plus cloud copy fails on (CE-100028-1), and one action that re-packs only those saves. The
   // page asks /api/cloud-check once per download (and again after a re-pack or an edit); nothing changes until Re-pack.
   const CLOUD_PROBLEM = {
-    unpacked: 'Stored uncompressed, about 3 times the size the game writes. An older Save Garage (before 1.49.0) or another editor sent it back like this.',
+    unpacked: 'Stored uncompressed, about 3 times the size the game writes. An older Wysprit Mod Menu (before 1.49.0) or another editor sent it back like this.',
     room: 'Its save file is far bigger than the save inside needs: room an older send-back left behind.',
-    allocation_repair: 'Its image is bigger than its param.sfo declares, the pattern Save Garage 1.50.0 repairs.',
-    allocation_mismatch: 'Its image isn’t the size its param.sfo declares, in a way Save Garage can’t repair. A re-pack won’t fix this one: in the game, save over this slot from a save that works, or delete it on the PS5.',
+    allocation_repair: 'Its image is bigger than its param.sfo declares, the pattern Wysprit Mod Menu 1.50.0 repairs.',
+    allocation_mismatch: 'Its image isn’t the size its param.sfo declares, in a way Wysprit Mod Menu can’t repair. A re-pack won’t fix this one: in the game, save over this slot from a save that works, or delete it on the PS5.',
     oversized: 'Its image is bigger than the game makes this kind of save. A re-pack makes its param.sfo declare that size.'};
   const cloudSig = st => `${st.selectionId}|${(st.slots || []).map(x => x.modified ? 1 : 0).join('')}`;
   const cloudMb = n => `${(n / 1e6).toFixed(1)} MB`;
@@ -10682,7 +10682,7 @@
     if (!host) return;
     const r = C.report, busy = running();
     const head = `<div class="lf-head"><h2 class="h3" id="cloud-h">Check my saves for cloud problems</h2></div>
-      <p class="detail">If a PS Plus cloud copy of your saves won’t download (CE-100028-1), a save sent back by an older Save Garage may be the cause. This checks every save of this download. Nothing changes until you choose to re-pack.</p>`;
+      <p class="detail">If a PS Plus cloud copy of your saves won’t download (CE-100028-1), a save sent back by an older Wysprit Mod Menu may be the cause. This checks every save of this download. Nothing changes until you choose to re-pack.</p>`;
     let body = '';
     if (C.busy) body = '<p class="note" role="status">Checking your saves…</p>';
     else if (C.error) body = `<div class="callout danger" role="alert">${esc(ERR[C.error] || ERR.internal)}</div>`;
@@ -10727,8 +10727,8 @@
     const missing = r.status === 'missing';
     host.innerHTML = `<div class="callout ${missing ? 'danger' : 'info'} wd-check" role="alert"><div>
       <h2 class="h3">${missing ? 'Your earlier clothing edit isn’t in these saves' : 'Your earlier clothing edit is in another save'}</h2>
-      <p>${missing ? 'Save Garage gave clothes to a save in an earlier download, but none of the saves the PS5 sent this time has them. So the game can’t show them, whichever save you load.'
-        : 'Save Garage gave clothes to a save in an earlier download. That save doesn’t have them now, but another save does. Load that one from Load Game in the game.'}</p>
+      <p>${missing ? 'Wysprit Mod Menu gave clothes to a save in an earlier download, but none of the saves the PS5 sent this time has them. So the game can’t show them, whichever save you load.'
+        : 'Wysprit Mod Menu gave clothes to a save in an earlier download. That save doesn’t have them now, but another save does. Load that one from Load Game in the game.'}</p>
       <ul><li><span>Edited:</span> ${name(r.file)} <span>in the download of</span> ${when(r.download)}</li>
         ${missing ? '' : `<li><span>Has the clothes now:</span> ${r.holding.map(name).join(', ')}</li>`}</ul>
       ${missing ? `<p>Usually the send-back didn’t finish, PS Plus auto-sync put an older copy back, or another save (one from someone else, for example) replaced it.</p>
@@ -10784,7 +10784,7 @@
               <li><strong>Send the save to the PS5 again from this page.</strong></li></ol>
             <div class="row"><button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Put the originals back</button>
               <button class="btn" data-act="go" data-view="edit">Edit more</button></div>
-            <p class="note">Your backup is the original save, which Save Garage keeps on this computer. Don’t upload the edited save to PS Plus cloud storage as a backup for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did.</p></div>
+            <p class="note">Your backup is the original save, which Wysprit Mod Menu keeps on this computer. Don’t upload the edited save to PS Plus cloud storage as a backup for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did.</p></div>
           ${jobBox('restore')}
         </div>`;
     }
@@ -10801,10 +10801,10 @@
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${summary || allList ? `<div class="send-lists">${summary}${allList}</div>` : ''}
         <ol class="how">
-          <li><strong>Optional: back up the original save to PS Plus cloud storage first.</strong><span class="path clamp">The save on the PS5 is still the original now, and Save Garage keeps it on this computer too. Don’t rely on a cloud copy of the edited save for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did. Turn off auto-sync for GTA VI until you know the edited save works.</span></li>
+          <li><strong>Optional: back up the original save to PS Plus cloud storage first.</strong><span class="path clamp">The save on the PS5 is still the original now, and Wysprit Mod Menu keeps it on this computer too. Don’t rely on a cloud copy of the edited save for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did. Turn off auto-sync for GTA VI until you know the edited save works.</span></li>
           <li><strong>${target ? 'Switch the PS5 to that account and delete its GTA VI save.' : 'Delete the GTA VI save on the PS5.'}</strong><span class="path">${PS5_DELETE}, then pick Grand Theft Auto VI.</span>
             <label class="check"><input type="checkbox" data-act="deleted" ${S.deleted ? 'checked' : ''}><span>I deleted the GTA VI save on my PS5</span></label></li>
-          <li><strong>Click Send save to PS5, then start the transfer on the PS5.</strong><span class="path">${PS5_TRANSFER}, then pick “Save Garage” and choose Start Transfer.</span></li>
+          <li><strong>Click Send save to PS5, then start the transfer on the PS5.</strong><span class="path">${PS5_TRANSFER}, then pick “Wysprit Mod Menu” and choose Start Transfer.</span></li>
         </ol>
         ${snapshotNote(st)}
         ${st.slots.some(slot => slot.recovered) ? '<div class="callout info">Saves that hold your file from this computer keep their own mission titles on the PS5.</div>' : ''}
@@ -10814,9 +10814,9 @@
         ${jobBox('upload restore')}${stallSlot}
         ${advanced('sendAdvanced', S.ipv4 || S.globalIpv6 || S.overwrite, `
         <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-ipv4-send aria-describedby="ipv4-help" ${S.ipv4 ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Send over IPv4, the way older versions did</label> ${riskTag('experimental')}
-          <p class="help" id="ipv4-help">Try this if the PS5 shows a network error right after you pick Save Garage. Some PS5s ask to get the save over IPv6, which some home networks block.</p></div>
+          <p class="help" id="ipv4-help">Try this if the PS5 shows a network error right after you pick Wysprit Mod Menu. Some PS5s ask to get the save over IPv6, which some home networks block.</p></div>
         <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-global-ipv6 aria-describedby="global-ipv6-help" ${S.globalIpv6 ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Send over your main IPv6 address</label> ${riskTag('experimental')}
-          <p class="help" id="global-ipv6-help">For a PS5 Pro that never opens the save connection (it reaches the native transfer screen but the send-back stalls). It points the PS5 at this computer’s main IPv6 address instead of its link-local one. Save Garage already switches to this on its own if the first tries don’t connect; this just forces it from the start.</p></div>
+          <p class="help" id="global-ipv6-help">For a PS5 Pro that never opens the save connection (it reaches the native transfer screen but the send-back stalls). It points the PS5 at this computer’s main IPv6 address instead of its link-local one. Wysprit Mod Menu already switches to this on its own if the first tries don’t connect; this just forces it from the start.</p></div>
         <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-overwrite-send aria-describedby="overwrite-help" ${S.overwrite ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Try replacing without deleting the save on the PS5</label> ${riskTag('experimental')}
           <p class="help" id="overwrite-help">Stamps the current time on the outgoing save list and file headers, clears cloud auto-sync flags, and uses a fresh source console ID so the PS5 may replace the existing GTA VI save without deleting it first. Keep a backup first. If the PS5 still says there’s nothing to transfer, turn this off and delete the GTA VI save on the PS5 as usual.</p></div>`, 'If sending fails')}
         ${uploading ? '' : CLOUD_HOST}
@@ -10826,24 +10826,24 @@
   // the page as a live region, so a screen reader reads the checklist out when it appears.
   const stallSlot = '<div class="stall-slot" data-stall role="status"></div>';
 
-  // ---- Credits (issue #36): the projects Save Garage is built on and the people who helped make it, then where the GTA VI
+  // ---- Credits (issue #36): the projects Wysprit Mod Menu is built on and the people who helped make it, then where the GTA VI
   // artwork and the weapon and vehicle pictures come from, and the licences of the fonts and icons. The art is not covered
   // by the GPL (see art/CREDITS.md and NOTICE). Who did what follows CREDITS.md, in the plain words HelloMoon-1 asked for
   // on #36; the issue and pull request numbers are in CREDITS.md and the README. Names stay as they are (data-no-i18n) and
   // each description is one text, so it translates whole.
   const CREDIT_ART = ['place-leonida-keys-1600.webp', 'place-mount-kalaga-1600.webp', 'texture-sunset-palms-1600.webp', 'extra-vice-city-sign-1600.webp',
     'texture-night-city-1600.webp', 'place-port-gellhorn-1600.webp', 'lucia-portrait-1200.webp', 'jason-portrait-1200.webp'];
-  // [project, its GitHub repository, its author, what Save Garage uses from it, its licence]: GPL-3.0, as Save Garage is,
+  // [project, its GitHub repository, its author, what Wysprit Mod Menu uses from it, its licence]: GPL-3.0, as Wysprit Mod Menu is,
   // or MIT (gta6-ps5-to-victory, whose notice is in engine/xboxsave.py; gta6-hash-database, whose notice is in engine/garmentdata.py)
   const MADE = [
     ['gta6-save-editor', 'https://github.com/CoreyLyu76/gta6-save-editor', 'CoreyLyu76',
-      'Save Garage started from it: the local service, the money editor and the GarlicSaves client.', 'GNU GPL v3'],
+      'Wysprit Mod Menu started from it: the local service, the money editor and the GarlicSaves client.', 'GNU GPL v3'],
     ['GarlicTransfer', 'https://github.com/earthonion/GarlicTransfer', 'earthonion',
-      'Save Garage uses its PS5 Data Transfer code and signs in to GarlicSaves the way it does.', 'GNU GPL v3'],
+      'Wysprit Mod Menu uses its PS5 Data Transfer code and signs in to GarlicSaves the way it does.', 'GNU GPL v3'],
     ['GTA-VI-61-CheatCodes-Unlocker', 'https://github.com/Eizovoid/GTA-VI-61-CheatCodes-Unlocker', 'EizoVoid',
-      'Save Garage unlocks the 61 story cheats with its list of where the save keeps each one.', 'GNU GPL v3'],
+      'Wysprit Mod Menu unlocks the 61 story cheats with its list of where the save keeps each one.', 'GNU GPL v3'],
     ['gta6-ps5-to-victory', 'https://github.com/Noamb15/gta6-ps5-to-victory', 'Noamb15',
-      'Save Garage reads and writes the game’s save container with code ported from it, for saves from an Xbox, VIctory and Whiplash.', 'MIT'],
+      'Wysprit Mod Menu reads and writes the game’s save container with code ported from it, for saves from an Xbox, VIctory and Whiplash.', 'MIT'],
     ['gta6-hash-database', 'https://github.com/NotHGM/gta6-hash-database', 'NotHGM',
       'The clothing data names garments by hashing over the game’s model file names it lists, and links each garment to its model.', 'MIT']];
   // [name, where to find them when it isn't GitHub, what they did]
@@ -10870,8 +10870,9 @@
     const people = PEOPLE.map(([name, where, what]) => `<li><b data-no-i18n>${esc(name)}</b>${where ? ` <span>${where}</span>` : ''}<span class="what">${what}</span></li>`).join('');
     return `
       <section class="title-card"><h1>Credits</h1>
-        <p>Save Garage builds on the work of the projects and people below.</p>
-        <p class="note">Come say hello in the Save Garage community: ${outLink('https://discord.gg/7EMQKtMX48', 'Join our Discord')}</p></section>
+        <p>Wysprit Mod Menu builds on the work of the projects and people below.</p>
+        <p data-no-i18n>Wysprit Mod Menu is a modified version of Save Garage, not the official one, and is not made, checked or supported by NotHGM. Based on Save Garage by NotHGM (${outLink('https://github.com/NotHGM/save-garage', 'https://github.com/NotHGM/save-garage')})</p>
+        <p class="note">The Save Garage community: ${outLink('https://discord.gg/7EMQKtMX48', 'Save Garage Discord')}</p></section>
       <div class="credits">
         <section aria-labelledby="cr-code"><h2 id="cr-code">Built on</h2>
           <ul class="made">${made}</ul></section>
@@ -10881,7 +10882,7 @@
           <ul class="src-links" data-no-i18n><li>${outLink('https://www.rockstargames.com/VI/media/artwork-wallpapers', 'rockstargames.com/VI/media/artwork-wallpapers')}</li>
             <li>${outLink('https://www.rockstargames.com/VI/media/screenshots', 'rockstargames.com/VI/media/screenshots')}</li></ul>
           <ul class="thumbs">${CREDIT_ART.map(f => `<li><img${f.includes('portrait') ? ' class="tall"' : ''} src="art/${f}" alt="" width="${f.includes('portrait') ? '900" height="1200' : '1600" height="900'}" loading="lazy" decoding="async"></li>`).join('')}</ul>
-          <p class="note">GTA VI artwork © Rockstar Games. Save Garage is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive.</p></section>
+          <p class="note">GTA VI artwork © Rockstar Games. Wysprit Mod Menu is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive.</p></section>
         <section aria-labelledby="cr-pics"><h2 id="cr-pics">Weapons and vehicles</h2>
           <p>Pictures from GTA Wiki (gta.wiki), resized. They show GTA VI and are used as fair use: the wiki’s CC BY-NC-SA 3.0 licence covers its text, not these pictures. Each one links to its file page on the wiki and names who uploaded it.</p>
           <h3>Weapons</h3>${pics('weapons', ART.credits.weapons)}
@@ -10891,7 +10892,7 @@
           <p>The 3D views use Save Garage’s own 3D models, exported from the game’s files and hosted at savegarage.dev, not bundled with the app. The viewer uses three.js, MIT licence, and meshoptimizer by Arseny Kapoulkine, MIT licence. The Teleport map’s city models come from GTA VI Explorer (six.mics.dev) by Mic Scripts, a fan website about the game’s files.</p>
           <ul class="src-links" data-no-i18n><li>${outLink('https://six.mics.dev', 'six.mics.dev')}</li><li>${outLink('vendor/three/LICENSE', 'three.js LICENSE')}</li><li>${outLink('vendor/meshoptimizer/LICENSE.md', 'meshoptimizer LICENSE')}</li></ul></section>
         <section aria-labelledby="cr-type"><h2 id="cr-type">Fonts and icons</h2>
-          <p>Archivo and Onest, SIL Open Font License 1.1. Icons from Lucide, ISC licence, and the GitHub mark from Simple Icons, CC0. The wordmark, the app icon and the gun and ammo icons were drawn for Save Garage.</p>
+          <p>Archivo and Onest, SIL Open Font License 1.1. Icons from Lucide, ISC licence, and the GitHub mark from Simple Icons, CC0. The Wysprit Mod Menu wordmark and app icon were drawn for Wysprit Mod Menu; the gun and ammo icons were drawn for Save Garage.</p>
           <ul class="src-links" data-no-i18n><li>${outLink('fonts/Archivo-OFL.txt', 'Archivo-OFL.txt')}</li><li>${outLink('fonts/Onest-OFL.txt', 'Onest-OFL.txt')}</li><li>${outLink('icons-LICENSE.txt', 'icons-LICENSE.txt')}</li></ul></section>
         <section aria-labelledby="cr-map"><h2 id="cr-map">Teleport map</h2>
           <p>The Teleport tab’s map and ground heights are derived from the game’s own files: its height map, water, roads and navigation mesh. Save Garage’s own tool turns them into small height grids and lines; the game files themselves aren’t included. The 3D map is drawn with three.js (version 170), MIT licence.</p>
@@ -10914,27 +10915,27 @@
     <pre id="${id}" dir="ltr" data-no-i18n>${esc(text)}</pre></div>`;
   // the firewall rule from docs/transfer-network.md, for an administrator PowerShell in the Windows download's folder
   const PS_RULE = "$program = (Resolve-Path -LiteralPath '.\\app\\python\\python.exe' -ErrorAction Stop).Path\n"
-    + "New-NetFirewallRule -DisplayName 'Save Garage PS5 TCP 1004-1005' -Direction Inbound -Action Allow -Program $program -Profile Private -Protocol TCP -LocalPort 1004-1005 -RemoteAddress LocalSubnet";
-  const PS_UNDO = "Remove-NetFirewallRule -DisplayName 'Save Garage PS5 TCP 1004-1005', 'Save Garage PS5 UDP 1006', 'Save Garage PS5 data TCP 1005' -ErrorAction SilentlyContinue";
+    + "New-NetFirewallRule -DisplayName 'Wysprit Mod Menu PS5 TCP 1004-1005' -Direction Inbound -Action Allow -Program $program -Profile Private -Protocol TCP -LocalPort 1004-1005 -RemoteAddress LocalSubnet";
+  const PS_UNDO = "Remove-NetFirewallRule -DisplayName 'Wysprit Mod Menu PS5 TCP 1004-1005', 'Wysprit Mod Menu PS5 UDP 1006', 'Wysprit Mod Menu PS5 data TCP 1005' -ErrorAction SilentlyContinue";
   const LINUX_PORTS = 'sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004\nsudo sysctl -w net.ipv4.ip_unprivileged_port_start=1024';
   const osSteps = () => `<dl class="os-steps">${[['Windows', IPV6_HOW.win32], ['Mac', IPV6_HOW.darwin], ['Linux', IPV6_HOW.linux]]
     .map(([os, how]) => `<div><dt data-no-i18n>${os}</dt><dd>${how}</dd></div>`).join('')}</dl>`;
   // what to check when sending back fails with NW-102248-7 or NW-102264-5, or sits at "PS5 connected", in this order:
   // [the step, what Help says under it]. The callout under the job box lists the steps alone.
   const NW_CHECKS = [
-    ['Update Save Garage.', para('Click Check for updates at the bottom of the page. An earlier update fixed NW-102248-7 on some consoles.')],
+    ['Update Wysprit Mod Menu.', para('Click Check for updates at the bottom of the page. An earlier update fixed NW-102248-7 on some consoles.')],
     ['Turn off any VPN or proxy on this computer, including the “TUN” and “system proxy” modes of proxy apps.',
       para('If you need it to reach GarlicSaves, set it to bypass the local network (LAN) instead.')],
     ['Keep the PS5 and this computer on the same home network, not guest Wi-Fi.',
       para('Check for guest Wi-Fi or client isolation. Connecting both to a phone’s hotspot is a quick test: if it works there, the router is the cause.')],
     ['Turn IPv6 on for the network adapter this computer uses.', osSteps()],
     ['On Windows, set the network to Private and allow Python through the firewall.',
-      para('When Windows Firewall asks about Python, allow it on private networks. Or add this rule: open PowerShell as administrator in the Save Garage folder, the one with Start Save Garage.bat, and run:')
+      para('When Windows Firewall asks about Python, allow it on private networks. Or add this rule: open PowerShell as administrator in the Wysprit Mod Menu folder, the one with Start Wysprit Mod Menu.bat, and run:')
       + codeBox('ps-rule', 'PowerShell', PS_RULE) + para('To remove the rule later, run:') + codeBox('ps-undo', 'PowerShell', PS_UNDO)],
-    ['If a security suite is installed, add an exception for Save Garage instead of turning it off.'],
+    ['If a security suite is installed, add an exception for Wysprit Mod Menu instead of turning it off.'],
     ['If it still fails, turn on Send over IPv4 on the Send back step and try again.',
       para('Some PS5s ask to get the save over IPv6, which some home networks block. This gives the PS5 the answer older versions gave, so the save comes over IPv4.')]];
-  const AGAIN = 'Keep this page open. Search again on the PS5 and select Save Garage.';
+  const AGAIN = 'Keep this page open. Search again on the PS5 and select Wysprit Mod Menu.';
   const AFTER_DELETE = `${PS5_DELETE}, then pick Grand Theft Auto VI.`;
   // [group, heading, icon, mirrored right to left, [[answer id, question, answer], ...]]
   const HELP = [
@@ -10942,32 +10943,32 @@
       ['not-found', 'Find my PS5 finds nothing', para('Check that the PS5 is on and that both devices are on the same home network, not a guest Wi-Fi network.',
         'Then type the PS5’s IP address instead. To find it on the PS5, open Settings, then Network, then Connection Status, then View Connection Status.',
         'When Windows Firewall asks about Python, allow it on private networks.')],
-      ['not-listed', 'The PS5 doesn’t list Save Garage Pairing',
+      ['not-listed', 'The PS5 doesn’t list Wysprit Mod Menu Pairing',
         para('Check that the PS5 and this computer are on the same network, and that your firewall allows TCP ports 1004 and 1005 and UDP port 1006 from the PS5.')],
       ['ce-112025', 'The PS5 says it can’t find the other console (CE-112025-1) when pairing',
-        para('On Windows, set the network to Private and allow Python through the firewall. The Pair step checks Windows Firewall and offers a button that adds the rules Save Garage needs.',
+        para('On Windows, set the network to Private and allow Python through the firewall. The Pair step checks Windows Firewall and offers a button that adds the rules Wysprit Mod Menu needs.',
           'Check that the PS5 and this computer are on the same network, and that your firewall allows TCP ports 1004 and 1005 and UDP port 1006 from the PS5.',
           'Don’t use guest Wi-Fi, a VPN on this computer or client isolation on the router.',
           'Open Data Transfer on the PS5 within 5 minutes of clicking Start pairing.')],
       ['permission', 'Pairing or sending fails at once with a permission error',
-        para('On Linux, ports below 1024 need permission. Allow them while you use Save Garage, and set them back afterwards:') + codeBox('linux-ports', 'Linux', LINUX_PORTS)],
-      ['ports', quote('Ports 1004 to 1006 are already in use.'), para('Close any other save-transfer tool or another copy of Save Garage.')]]],
+        para('On Linux, ports below 1024 need permission. Allow them while you use Wysprit Mod Menu, and set them back afterwards:') + codeBox('linux-ports', 'Linux', LINUX_PORTS)],
+      ['ports', quote('Ports 1004 to 1006 are already in use.'), para('Close any other save-transfer tool or another copy of Wysprit Mod Menu.')]]],
     ['signin', 'Signing in to GarlicSaves', 'sign-in', 1, [
       ['code-expired', quote('The code expired before the sign-in was approved.'),
         para('Click Sign in to GarlicSaves again for a new code, and enter it on GarlicSaves before the time shown runs out.')],
       ['refused', quote('GarlicSaves sign-in refused'),
-        para('It may have been turned off, or it may have expired. Click Sign in again and approve Save Garage on GarlicSaves once more, then try again.')],
+        para('It may have been turned off, or it may have expired. Click Sign in again and approve Wysprit Mod Menu on GarlicSaves once more, then try again.')],
       ['offline', quote('Decryption service offline'), para('Check your internet connection, then try again. GarlicSaves may also be down for a while.')]]],
     ['download', 'Downloading', 'download', 0, [
       ['power', quote('The power-button wait timed out.'),
         para('Download again. When this page asks, hold the PS5 power button for about one second, then let go. It beeps after you let go. Holding it longer turns the PS5 off. You have about 5 minutes.')],
       ['key-busy', quote('GarlicSaves’ key service didn’t answer in time.'),
-        para('The GarlicSaves consoles that work out the transfer keys were busy. Before the power prompt, Save Garage tries once more by itself. If that fails too, wait a minute and download again. Nothing is wrong with your PS5 or Save Garage.')],
+        para('The GarlicSaves consoles that work out the transfer keys were busy. Before the power prompt, Wysprit Mod Menu tries once more by itself. If that fails too, wait a minute and download again. Nothing is wrong with your PS5 or Wysprit Mod Menu.')],
       ['limited', quote('GarlicSaves is getting too many requests right now, so it is briefly limiting them.'),
-        para('GarlicSaves takes only so many requests a minute from each sign-in. Before the power prompt, Save Garage waits as long as GarlicSaves asks, about a minute, and tries once more by itself. If that is limited too, wait a minute and try again. Nothing is wrong with your PS5 or Save Garage.')],
+        para('GarlicSaves takes only so many requests a minute from each sign-in. Before the power prompt, Wysprit Mod Menu waits as long as GarlicSaves asks, about a minute, and tries once more by itself. If that is limited too, wait a minute and try again. Nothing is wrong with your PS5 or Wysprit Mod Menu.')],
       ['no-answer', quote('The PS5 didn’t answer.'), para('Go back to the PS5 home screen, make sure no other tool is using Data Transfer, and try again.')],
       ['unreadable', 'Some saves couldn’t be read',
-        para('GarlicSaves now and then sends back a damaged copy of a save. Save Garage asks for it again twice. Saves that are still damaged are left out. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.')]]],
+        para('GarlicSaves now and then sends back a damaged copy of a save. Wysprit Mod Menu asks for it again twice. Saves that are still damaged are left out. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.')]]],
     ['edit', 'Editing', 'gauge', 0, [
       ['not-in-game', 'My edits don’t show when the game starts',
         para('Each save keeps its own values, and the game starts on the Autosave: it’s the one Continue loads. An edit to another save doesn’t show there.',
@@ -10985,31 +10986,31 @@
     ['send', 'Sending back', 'send', 1, [
       ['nw', 'Sending back fails with NW-102248-7, NW-102264-5 or NW-102265-6, or stops after “PS5 connected”',
         para('This is nearly always caused by the network on this computer or at home. Check these, in this order:') + howList(NW_CHECKS)
-        + para('Running Save Garage as administrator isn’t needed. Only adding the firewall rule needs an administrator PowerShell.', AGAIN)],
+        + para('Running Wysprit Mod Menu as administrator isn’t needed. Only adding the firewall rule needs an administrator PowerShell.', AGAIN)],
       ['ipv6', quote('This transfer needs IPv6 on the local network.'),
         para('Some PS5 consoles fetch the save over IPv6, even when everything else uses IPv4. The page names the network adapter this computer uses for the PS5 and says how to turn IPv6 on for it. Nothing needs to change on the router.', AGAIN)],
       ['nothing', 'The PS5 says there’s nothing to transfer, or stops before any file arrives',
         para('The PS5 still has a GTA VI save, so it has nothing to receive. Delete the save on the PS5, then open Data Transfer again.') + `<p class="path">${AFTER_DELETE}</p>`
         + para('If PS Plus auto-sync is on for GTA VI, it can put the save back from cloud storage after you delete it. Turn off auto-sync for GTA VI until you know the edited save works.',
-          'The Japan-only PS5 Digital Edition 日本語専用 can also refuse a send-back for another reason. It asks for a detail of your account, which Save Garage reads from the PS5 during a download. Download once, even if no GTA VI save is found, then send back again.')],
+          'The Japan-only PS5 Digital Edition 日本語専用 can also refuse a send-back for another reason. It asks for a detail of your account, which Wysprit Mod Menu reads from the PS5 during a download. Download once, even if no GTA VI save is found, then send back again.')],
       ['no-power', 'The PS5 asks me to press the power button on the other PS5',
         para(NO_POWER + ' ' + NO_POWER_WHY,
-          'When you send a save back, your PS5 receives it, and the other console is Save Garage. Only a download needs your PS5’s power button, because then your PS5 is the one sending. This page tells you when.',
-          'If you pressed it, turn the PS5 on again, open Data Transfer and pick Save Garage again. If this page no longer waits for the PS5, click Send save to PS5 first.')],
+          'When you send a save back, your PS5 receives it, and the other console is Wysprit Mod Menu. Only a download needs your PS5’s power button, because then your PS5 is the one sending. This page tells you when.',
+          'If you pressed it, turn the PS5 on again, open Data Transfer and pick Wysprit Mod Menu again. If this page no longer waits for the PS5, click Send save to PS5 first.')],
       ['user-data', 'The PS5 asks what to transfer', para('Pick user data. It’s the right option for sending your saves back.')],
       ['wont-load', 'If the save won’t load',
         howList([['Delete the GTA VI save on the PS5 again.', AFTER_DELETE], ['On the Send back step, click Put the originals back.', 'This swaps your untouched saves back in.'], ['Send the saves to the PS5 again.']])
         + para('Then try fewer edits, starting with ones labelled Tested on PS5.')]]],
     ['updates', 'Updates', 'refresh', 0, [
-      ['update', 'How do I update Save Garage?',
-        para('With Update automatically on, Save Garage checks for a new version when it starts and every 6 hours, and downloads it in the background. When one is out, it shows what’s new, and Update and restart installs it straight away. Later asks again the next time you start Save Garage, and Skip this version waits for the one after.',
+      ['update', 'How do I update Wysprit Mod Menu?',
+        para('With Update automatically on, Wysprit Mod Menu checks for a new version when it starts and every 6 hours, and downloads it in the background. When one is out, it shows what’s new, and Update and restart installs it straight away. Later asks again the next time you start Wysprit Mod Menu, and Skip this version waits for the one after.',
           'With Update automatically off, it checks only when you click Check for updates, and downloads a new version only when you click Update and restart. Every update is signed by the maintainer and checked before it installs. Updates never touch your saves, your backups or your sign-in.',
           'The version button at the top of the page shows the version you have and checks for updates.')
         + `<div class="row"><button class="btn small" type="button" data-act="update-check">${ic('refresh')}Check for updates</button></div>`],
       ['update-failed', 'The bottom of the page says “Update failed”',
-        para('Nothing changed, and Save Garage stays on the version you have. A download that didn’t finish or failed a check is tried again at the next check, or when you click Check for updates. The file update/update.log in the data folder says what happened.')],
+        para('Nothing changed, and Wysprit Mod Menu stays on the version you have. A download that didn’t finish or failed a check is tried again at the next check, or when you click Check for updates. The file update/update.log in the data folder says what happened.')],
       ['github', quote('Couldn’t reach GitHub to check for updates.'),
-        para('Save Garage keeps working on the version you have. It checks again when it starts and every 6 hours, or when you click Check for updates.')]]],
+        para('Wysprit Mod Menu keeps working on the version you have. It checks again when it starts and every 6 hours, or when you click Check for updates.')]]],
     // 1.37.0: tips, through the Support dialog (its links open the website; Help itself links out only to the guide)
     ['privacy', 'Privacy', 'lock', 0, [
       ['models3d', '3D: where do the models come from?',
@@ -11020,7 +11021,7 @@
         para('Save Garage is free and made in spare time. Tips keep it going: fixes after GTA VI updates, new features and testing on a PS5.',
           'To leave a tip, click Support at the top of the page or the button below. Each choice opens savegarage.dev in your browser.')
         + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support Save Garage</button></div>`
-        + para('Tipping is up to you, and every feature stays free. Reporting a problem or telling a friend about Save Garage helps too.')]]]];
+        + para('Tipping is up to you, and every feature stays free. Reporting a problem or telling a friend about Wysprit Mod Menu helps too.')]]]];
 
   // Usage view (owner tool, not linked anywhere): open #usage in the address bar. Shows how the decryption service is
   // answering and, when a personal worker is set, how often it has stepped in. Reads state only; no controls.
@@ -11075,7 +11076,7 @@
   function errMessage(e) {
     const code = e?.code || 'internal';
     const left = LIMIT_CODES.includes(code) && e.until ? Math.ceil((e.until * 1000 - Date.now()) / 60000) : 0;
-    if (left > 1) return `GarlicSaves is limiting requests from your sign-in for about ${left} minutes. Try again after that. Nothing is wrong with your PS5 or Save Garage.`;
+    if (left > 1) return `GarlicSaves is limiting requests from your sign-in for about ${left} minutes. Try again after that. Nothing is wrong with your PS5 or Wysprit Mod Menu.`;
     if (code === 'save_bad_request' && e.part) return badRequestMessage(e.part, e.field);
     return ERR[code] || ERR.internal;
   }
@@ -11125,7 +11126,7 @@
   // what it remembers, or null where this browser keeps nothing (then it never asks)
   const prefs = () => { try { return JSON.parse(localStorage.getItem(SUPPORT_KEY) || '{}') || {}; } catch { return null; } };
   const savePrefs = p => { try { localStorage.setItem(SUPPORT_KEY, JSON.stringify(p)); } catch { /* private mode */ } };
-  // the first run: the browser session that first opened Save Garage here (a reload keeps it, in sessionStorage). A
+  // the first run: the browser session that first opened Wysprit Mod Menu here (a reload keeps it, in sessionStorage). A
   // language picked here before (i18n.js keeps it under save-garage-language) means it isn't new here.
   const FIRST_RUN = (() => {
     try {
@@ -11139,7 +11140,7 @@
       return true;
     } catch { return true; }
   })();
-  // ... and a Save Garage that has just installed an update ran here before
+  // ... and a Wysprit Mod Menu that has just installed an update ran here before
   const firstRun = () => FIRST_RUN && !S.state?.update?.installed;
   // the dialog may ask whenever this browser keeps its settings (it only comes up after a send-back this page saw succeed)
   const supportMay = () => !!prefs();
@@ -11264,11 +11265,11 @@
     openSupport('ask');
   }
 
-  // ---- The update prompt (1.49.0). When Save Garage finds a newer version (the engine checks at start-up and every 6
+  // ---- The update prompt (1.49.0). When Wysprit Mod Menu finds a newer version (the engine checks at start-up and every 6
   // hours while Update automatically is on, and when asked), this dialog says so once per page: the version, its release
   // notes and what to do. Update and restart gets the version ready (POST /api/update/install: the engine downloads it
   // and makes the same signature and checksum checks as ever, even with automatic updates off, because the user chose
-  // it) and then starts Save Garage again to install it, as Restart now does. Later puts it off until Save Garage is
+  // it) and then starts Wysprit Mod Menu again to install it, as Restart now does. Later puts it off until Wysprit Mod Menu is
   // started again (this browser session: sessionStorage); Skip this version (config.json skipVersion) stops it coming
   // up, downloading or installing on its own until a newer one is out. A copy that can't update itself (a source checkout,
   // a folder it can't write, a version that needs a new runtime) offers the release page instead. The masthead's version
@@ -11279,10 +11280,10 @@
   const updLater = () => { try { return sessionStorage.getItem(UPD_LATER); } catch { return null; } };
   const UPD_WHY_NOT = {
     checkout: 'This copy runs from source code, so it doesn’t update itself. Download the new version from the release page.',
-    read_only: 'Save Garage can’t write to its own folder here, so it can’t update itself. Download the new version from the release page.',
+    read_only: 'Wysprit Mod Menu can’t write to its own folder here, so it can’t update itself. Download the new version from the release page.',
     not_desktop: 'This copy serves other devices on your network, so it doesn’t update itself. Download the new version from the release page.',
     runtime: 'This version needs a newer Python than the one this copy came with, so it has to be downloaded by hand. Download it from the release page.',
-    final: 'This version didn’t start on this computer, so Save Garage went back to the version you have. Download it from the release page to install it by hand.',
+    final: 'This version didn’t start on this computer, so Wysprit Mod Menu went back to the version you have. Download it from the release page to install it by hand.',
     other: 'This copy can’t update itself. Download the new version from the release page.'};
   const safeUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' && !x.username && !x.password; } catch { return false; } };
   // inline markdown: **bold**, `code`, [text](https://...) and bare https addresses. Escaped piece by piece.
@@ -11378,9 +11379,9 @@
   function updHead(u, mode) {
     const icon = {current: 'check-circle', check_failed: 'danger', failed: 'danger'}[mode] || 'refresh';
     const isNew = !['current', 'checking', 'check_failed'].includes(mode);
-    const title = mode === 'current' ? 'Save Garage is up to date' : mode === 'checking' ? 'Checking for updates…'
-      : mode === 'check_failed' ? 'Couldn’t check for updates' : mode === 'restarting' ? `Installing Save Garage ${u.latest || ''}`.trim()
-      : `Save Garage ${u.latest} is out`;
+    const title = mode === 'current' ? 'Wysprit Mod Menu is up to date' : mode === 'checking' ? 'Checking for updates…'
+      : mode === 'check_failed' ? 'Couldn’t check for updates' : mode === 'restarting' ? `Installing Wysprit Mod Menu ${u.latest || ''}`.trim()
+      : `Wysprit Mod Menu ${u.latest} is out`;
     const sub = mode === 'current' ? `You have version ${u.current}. ${updChecked(u)}`.trim() : `You have version ${u.current}.`;
     return `<div class="upd-head${isNew ? ' is-new' : ''}${mode === 'current' ? ' is-ok' : ''}"><span class="porthole" aria-hidden="true">${ic(icon)}</span>
         <div class="upd-title"><h2 id="upd-title" tabindex="-1">${esc(title)}</h2><p class="upd-sub" id="upd-sub">${esc(sub)}</p></div></div>`;
@@ -11407,19 +11408,19 @@
     let status = '', actions = '';
     if (S.updErr) status = `<div class="callout danger" role="alert">${esc(ERR[S.updErr] || ERR.internal)}</div>`;
     if (mode === 'restarting') {
-      status = `<div class="upd-progress"><p class="upd-step">Restarting Save Garage. This page comes back by itself.</p><div class="bar"><span></span></div></div>`;
+      status = `<div class="upd-progress"><p class="upd-step">Restarting Wysprit Mod Menu. This page comes back by itself.</p><div class="bar"><span></span></div></div>`;
     } else if (mode === 'downloading') {
       const verify = u.phase === 'verify';
       status = `<div class="upd-progress"><p class="upd-step">${verify ? 'Checking the download against the signed checksums…' : 'Downloading…'}${!verify && pct != null ? `<span class="pct" data-no-i18n>${pct}%</span>` : ''}</p>
           <div class="bar${!verify && pct != null ? ' fixed' : ''}"${!verify && pct != null ? ` role="progressbar" aria-label="Download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"` : ''}><span${!verify && pct != null ? ` style="width:${Math.max(3, pct)}%"` : ''}></span></div>
-          ${want ? `<p class="note">${busy ? 'Save Garage restarts once it is ready and the current task has finished.' : 'Save Garage restarts by itself once it is ready.'}</p>` : ''}</div>`;
+          ${want ? `<p class="note">${busy ? 'Wysprit Mod Menu restarts once it is ready and the current task has finished.' : 'Wysprit Mod Menu restarts by itself once it is ready.'}</p>` : ''}</div>`;
       actions = (want ? '' : go('Update and restart')) + later + skip;
     } else if (mode === 'ready') {
-      status = `<p class="upd-ok">${ic('check-circle')}<span>Downloaded and checked. It installs when Save Garage starts again.</span></p>`
-        + (busy ? `<p class="note">${want ? 'Save Garage restarts once the current task has finished.' : 'Wait for the current task to finish to restart.'}</p>` : '');
+      status = `<p class="upd-ok">${ic('check-circle')}<span>Downloaded and checked. It installs when Wysprit Mod Menu starts again.</span></p>`
+        + (busy ? `<p class="note">${want ? 'Wysprit Mod Menu restarts once the current task has finished.' : 'Wait for the current task to finish to restart.'}</p>` : '');
       actions = go('Update and restart') + later + skip;
     } else if (mode === 'failed') {
-      status ||= `<div class="callout danger" role="alert">The update didn’t install: ${esc(UPD_WHY[u.error] || UPD_WHY.internal)}. Save Garage stays on ${esc(u.current)}.</div>`;
+      status ||= `<div class="callout danger" role="alert">The update didn’t install: ${esc(UPD_WHY[u.error] || UPD_WHY.internal)}. Wysprit Mod Menu stays on ${esc(u.current)}.</div>`;
       actions = go('Try again') + later + skip;
     } else if (mode === 'available') {
       actions = go('Update and restart') + later + skip;
@@ -11432,7 +11433,7 @@
       status = `<div class="upd-progress"><div class="bar"><span></span></div></div>`;
       actions = close;
     } else if (mode === 'check_failed') {
-      status = `<p class="upd-why">Save Garage couldn’t reach GitHub. It keeps working on the version you have.</p>`;
+      status = `<p class="upd-why">Wysprit Mod Menu couldn’t reach GitHub. It keeps working on the version you have.</p>`;
       actions = `<button class="btn primary" type="button" data-act="update-check">Try again</button>` + close;
     } else {
       actions = `<button class="btn" type="button" data-act="update-check">${ic('refresh')}Check again</button>` + close;
@@ -11460,9 +11461,9 @@
       el.innerHTML = html; el.dataset.html = html; el.hidden = !html; redrawn = true;
     }
     // for screen readers: each new step once (the progress itself is not read out every second)
-    const say = {checking: 'Checking for updates…', current: 'Save Garage is up to date', check_failed: 'Couldn’t check for updates',
+    const say = {checking: 'Checking for updates…', current: 'Wysprit Mod Menu is up to date', check_failed: 'Couldn’t check for updates',
       downloading: u.phase === 'verify' ? 'Checking the download against the signed checksums…' : 'Downloading…',
-      ready: 'Downloaded and checked. It installs when Save Garage starts again.', restarting: 'Restarting Save Garage. This page comes back by itself.'}[mode] || '';
+      ready: 'Downloaded and checked. It installs when Wysprit Mod Menu starts again.', restarting: 'Restarting Wysprit Mod Menu. This page comes back by itself.'}[mode] || '';
     const sr = d.querySelector('.upd-say');
     if (sr.dataset.said !== say) { sr.dataset.said = say; sr.textContent = say; }
     d.dataset.mode = mode;
@@ -11522,7 +11523,7 @@
     const u = S.state?.update;
     if (!u) return;
     const unsaved = (S.state?.slots || []).some(x => editCount(draftOf(x.file), x.file) && dirty(x));
-    if (unsaved && !S.updAsked && !confirm(T('Restart Save Garage now? Edits you haven’t saved here are lost.'))) return;
+    if (unsaved && !S.updAsked && !confirm(T('Restart Wysprit Mod Menu now? Edits you haven’t saved here are lost.'))) return;
     S.updAsked = true; S.updErr = null; S.updWant = u.latest;
     if (u.action === 'restart' && u.canRestart && !running()) { updRestart(); return; }
     if (u.action === 'restart') { updRender(); return; }   // after the task: onState restarts it
@@ -11561,7 +11562,7 @@
   // ------------------------------------------------------------ job box
   // a PS5 asked for IPv6 data (issue #7) and the adapter carrying its connection has no link-local IPv6 address
   // (job.hint from upload_network_hint, PR #14): how to turn it on, for the computer's system. The upload keeps
-  // waiting, so the player can turn IPv6 on and pick Save Garage on the PS5 again.
+  // waiting, so the player can turn IPv6 on and pick Wysprit Mod Menu on the PS5 again.
   // 1.51.0 (rando4949): the PS5 asked for the newer answer and this computer has no IPv6 on that adapter. The two ways
   // out, in order: IPv6 on for the adapter it names, or the experimental IPv4 send-back (issue #48, DT_FORCE_LEGACY), the
   // answer 1.30.0 gave every PS5. That switch isn't turned on by itself: no PS5 that asks for the newer answer is known to
@@ -11581,7 +11582,7 @@
         <div>Use the same home network on both devices. Check for guest Wi-Fi or client isolation.</div>
         ${hint.platform === 'win32' ? '<div>On Windows, see app/docs/transfer-network.md for the private-network firewall repair.</div>' : ''}
         <ol class="how">${ipv4Step(on)}</ol>
-        <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
+        <div>Keep this page open. Search again on the PS5 and select Wysprit Mod Menu.</div>
         <div class="row">${helpLink('send', 'nw', 'More help')}</div></div>`;
     }
     if (hint?.code !== 'local_ipv6') return '';
@@ -11591,7 +11592,7 @@
       <ol class="how"><li><strong>${hint.adapter ? 'Turn on IPv6 for this network adapter:' : 'Turn IPv6 on for the network adapter this computer uses.'}</strong>
         ${hint.adapter ? `<span class="path"><span>Network adapter</span>: <b data-no-i18n>${esc(hint.adapter)}</b></span>` : ''}
         <span class="path">${esc(steps)}</span></li>${ipv4Step(on)}</ol>
-      <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
+      <div>Keep this page open. Search again on the PS5 and select Wysprit Mod Menu.</div>
       <div class="row">${helpLink('send', 'ipv6', 'More help')}</div></div></div>`;
   }
 
@@ -11609,7 +11610,7 @@
         : 'The PS5 stopped before any file arrived. If it says there is no data to transfer (CE-120064-3), a GTA VI save is still on the PS5.';
     const steps = [...(hint === 'upload_overwrite_rejected' ? ['Turn off “Try replacing without deleting the save on the PS5” on the Send back step.'] : []),
       ['Delete the GTA VI save on the PS5.', AFTER_DELETE], ['Turn off auto-sync for GTA VI, so PS Plus doesn’t put the save back.'],
-      ['Start Data Transfer on the PS5 again and pick Save Garage.', `${PS5_TRANSFER}, then pick “Save Garage” and choose Start Transfer.`]];
+      ['Start Data Transfer on the PS5 again and pick Wysprit Mod Menu.', `${PS5_TRANSFER}, then pick “Wysprit Mod Menu” and choose Start Transfer.`]];
     return `<div class="callout danger no-files" role="alert"><strong>${esc(lead)}</strong>
       <ol class="how">${steps.map(x => Array.isArray(x) ? `<li><strong>${esc(x[0])}</strong>${x[1] ? `<span class="path">${esc(x[1])}</span>` : ''}</li>` : `<li><strong>${esc(x)}</strong></li>`).join('')}</ol>
       <div>${hint === 'upload_no_files_yet' ? 'If the PS5 is still transferring, wait. ' : ''}Keep this page open: it waits for the PS5.</div>
@@ -11661,8 +11662,8 @@
               <div>${NO_POWER_WHY}</div><div class="row">${helpLink('send', 'no-power', 'More help')}</div></div>` : ''}
             ${uploadNetworkHelp(job.hint)}
             ${backupNote(job)}
-            ${job.kind === 'upload' && job.keyBusy ? `<div class="callout"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
-              <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}
+            ${job.kind === 'upload' && job.keyBusy ? `<div class="callout"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Wysprit Mod Menu.</div>
+              <div>Keep this page open, wait a few minutes, then pick Wysprit Mod Menu on the PS5 again. Show details lists each try.</div></div>` : ''}
             ${uploadNoFilesHelp(job.hint)}
             ${['waiting_receipts', 'waiting_console', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'need_power', 'choose_account'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
             ${logBlock(job)}</div>`;
@@ -12143,7 +12144,7 @@
     }
     if (a === 'signin-done') { S.manualView = null; S.signinFor = null; S.mainKey = ''; renderRoute(); renderMain(); renderJob(); renderPending(); main.focus(); return; }
     if (a === 'signout') {                      // forgets the key on this computer (config.json); refused while a task runs
-      if (!confirm(T('Sign out of GarlicSaves? Save Garage forgets its key on this computer, and you’ll need to sign in again to pair, download, save edits or send saves back.'))) return;
+      if (!confirm(T('Sign out of GarlicSaves? Wysprit Mod Menu forgets its key on this computer, and you’ll need to sign in again to pair, download, save edits or send saves back.'))) return;
       act('/api/signout', {}, g => { if (S.state) S.state.garlic = g; S.signinFor = null; S.mainKey = ''; renderStatus(); renderRoute(); renderMain(); });
       return;
     }
@@ -12213,7 +12214,7 @@
     if (a === 'update-open') { openUpdate(false, b); return; }
     if (a === 'update-go') { updGo(); return; }
     if (a === 'update-close') { updDlg?.close(); return; }
-    if (a === 'update-later') {                 // not until Save Garage starts again (a download under way goes on)
+    if (a === 'update-later') {                 // not until Wysprit Mod Menu starts again (a download under way goes on)
       const v = S.state?.update?.latest;
       try { if (v) sessionStorage.setItem(UPD_LATER, v); } catch { /* private mode */ }
       S.updWant = null;
@@ -12229,10 +12230,10 @@
       return;
     }
     if (a === 'update-page') { setTimeout(() => updDlg?.close()); return; }   // the release page opens in the browser
-    if (a === 'update-restart') {               // Save Garage starts again and installs the update; refused while a task runs
+    if (a === 'update-restart') {               // Wysprit Mod Menu starts again and installs the update; refused while a task runs
       if (running()) return;
       const unsaved = (S.state?.slots || []).some(x => editCount(draftOf(x.file), x.file) && dirty(x));
-      if (unsaved && !confirm(T('Restart Save Garage now? Edits you haven’t saved here are lost.'))) return;
+      if (unsaved && !confirm(T('Restart Wysprit Mod Menu now? Edits you haven’t saved here are lost.'))) return;
       updRestart();
       return;
     }
@@ -12818,7 +12819,7 @@
         for (const a of LEVELS) { const x = c?.levels?.[a]; if (x && (x.value !== x.max || x.stuck)) ch[a] = x.max; }
         if (Object.keys(ch).length) all[who] = ch; else delete all[who];
         if (Object.keys(all).length) d.levels = all; else delete d.levels;
-      } else if (what === 'levelsFix') {          // a level stuck past what Save Garage writes: its top, in both places (levels.py)
+      } else if (what === 'levelsFix') {          // a level stuck past what Wysprit Mod Menu writes: its top, in both places (levels.py)
         const c = w.levels?.characters?.find(x => x.key === who), all = d.levels || {}, ch = all[who] || {};
         for (const a of LEVELS) { const x = c?.levels?.[a]; if (x?.stuck) ch[a] = x.max; }
         if (Object.keys(ch).length) all[who] = ch;
@@ -13005,8 +13006,8 @@
     mast.addEventListener('pointerleave', () => aim(0));
   })();
   $('#quit').addEventListener('click', () => {
-    if (!confirm(T('Quit Save Garage? Edits you haven\u2019t saved here are lost.'))) return;
-    api('/api/quit', {}).then(() => { document.body.innerHTML = '<main id="main"><section class="title-card"><h1>Save Garage has closed</h1><p>You can close this tab.</p></section></main>'; })
+    if (!confirm(T('Quit Wysprit Mod Menu? Edits you haven\u2019t saved here are lost.'))) return;
+    api('/api/quit', {}).then(() => { document.body.innerHTML = '<main id="main"><section class="title-card"><h1>Wysprit Mod Menu has closed</h1><p>You can close this tab.</p></section></main>'; })
       .catch(e => toast(ERR[e.code] || ERR.internal));
   });
 

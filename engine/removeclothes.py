@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Remove owned clothing (1.52.0, issue #129; Save Garage feature module, the Wardrobe and gear section; EXPERIMENTAL,
+"""Remove owned clothing (1.52.0, issue #129; Wysprit Mod Menu feature module, the Wardrobe and gear section; EXPERIMENTAL,
 not tested on a PS5).
 
 WHY
@@ -142,7 +142,7 @@ def apply(b, choice):
             if h in offered:
                 continue
             if h in info['keptItems'] or not _clothing(h, who) or 'story' in items.ITEMS[h]['tg']:
-                raise fl.FeatureError('not_offered', '%s is kept: Save Garage never removes story garments, worn ones '
+                raise fl.FeatureError('not_offered', '%s is kept: Wysprit Mod Menu never removes story garments, worn ones '
                                       "or ones in a saved outfit, and only removes clothing" % items._what(h))
             # else: not owned (gone already, or never had it): nothing to do
         targets[who] = (offered if who in every else set()) | (want.get(who, set()) & offered)

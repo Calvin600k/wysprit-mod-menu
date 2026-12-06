@@ -1,7 +1,7 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 #
 # Parts of this file are adapted from ViceHex by spk-c (https://github.com/spk-c/ViceHex, engine/victory_save.py at
-# commit deb0b26, GPL-3.0; ViceHex is a modified version of Save Garage): the checks on every entry of a profile zip
+# commit deb0b26, GPL-3.0; ViceHex is a modified version of Wysprit Mod Menu): the checks on every entry of a profile zip
 # (names that could leave the folder, device names, duplicates, encrypted or unknown packing, a file where a folder
 # is), skipping the game settings containers and what a title-folder backup holds besides saves and storage, and
 # replacing one story slot with every other entry kept and checked again. ViceHex's notice for that file reads:
@@ -38,7 +38,7 @@ there is zipped first ("backup before import ..."), then saves/ is replaced whol
 the player's settings are kept). So an import zip must hold every save the player keeps: victory_import() writes the
 player's profile zip back with only the chosen slot changed.
 
-Whiplash builds are private and have no published import procedure. Save Garage gives a Whiplash save back in the form
+Whiplash builds are private and have no published import procedure. Wysprit Mod Menu gives a Whiplash save back in the form
 it came: a title-folder backup (7952987A/...) as the same backup with one slot changed, to put in place of the old
 folder with the game closed; a slot on its own as its slot folder, with a newer version, to put in place of the slot's
 folder. A Whiplash build with VIctory's F1 > IMPORT SAVE takes the VIctory zip too.
@@ -75,7 +75,7 @@ MAX_UPLOAD = 64 * 1024 * 1024                      # one upload: a file, or a zi
 MAX_UNPACKED = 96 * 1024 * 1024                    # what the entries of a zip that are read may unpack to, together
 MAX_ENTRIES = 4096
 MERGE_VERSION = 1000                               # a slot folder's version when the player's own isn't known
-README = 'README - Save Garage.txt'
+README = 'README - Wysprit Mod Menu.txt'
 DEVICE_RE = re.compile(r'(?i)(CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])')
 
 
@@ -200,7 +200,7 @@ def zip_members(data):
                 or name.startswith('/') or any(_bad_part(p) for p in parts)
                 or stat.S_ISLNK(info.external_attr >> 16) or info.flag_bits & 1
                 or info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)):
-            raise PlatformError('platform_bad_zip', 'an entry Save Garage does not open: %r' % name[:120])
+            raise PlatformError('platform_bad_zip', 'an entry Wysprit Mod Menu does not open: %r' % name[:120])
         key = '/'.join(parts).casefold()
         if key in seen:
             raise PlatformError('platform_bad_zip', 'an entry twice: %r' % name[:120])
@@ -397,7 +397,7 @@ def inspect(name, data):
     """What an upload is, without the key values: {'kind', 'platform', 'platforms', 'saves': [...], ...}. kind: jsav
     (a decrypted PS5 save), asav (a container: PS5, or Xbox format), slayer (a GarlicSaves chives.dat), xbox-zip (Save
     Game Data and Save Game Header blobs), profile (a VIctory profile zip), backup (a title-folder backup), ps5-zip (a
-    PS5 save folder zipped: Garlic Save Manager's decrypted export, or Save Garage's), files (a zip of save files), or
+    PS5 save folder zipped: Garlic Save Manager's decrypted export, or Wysprit Mod Menu's), files (a zip of save files), or
     unknown. platform: where it most likely comes from; platforms: where it could (the page lets the player say).
     Each save: {'id', 'slot', 'name', 'title', 'time', 'percent', 'autosave', 'version', 'encrypted', 'supported',
     'why'}. Never raises for a file it doesn't know: kind unknown, supported false, why the code."""
@@ -453,7 +453,7 @@ def _inspect_file(name, data):
         raise PlatformError('xbox_header_blob_only', 'the Save Game Header, not the save')
     if data[:1] == b'{' or data[:3] == b'\xef\xbb\xbf':
         raise PlatformError('platform_json_only', 'save data as text, without the JSAV around it')
-    raise PlatformError('xbox_not_a_save', 'not a GTA VI save Save Garage knows')
+    raise PlatformError('xbox_not_a_save', 'not a GTA VI save Wysprit Mod Menu knows')
 
 
 def _inspect_zip(name, data):
@@ -538,7 +538,7 @@ def parse_wgs_container(b):
 
 
 def _inspect_xbox_zip(z, members):
-    """Xbox saves as the player has them: a SARCnnnn folder with Save Game Data (and Save Game Header), as Save Garage
+    """Xbox saves as the player has them: a SARCnnnn folder with Save Game Data (and Save Game Header), as Wysprit Mod Menu
     writes them and as Xbox cloud save downloaders give them back (their reconstructed/ folder), or the wgs/ folder of
     those downloaders (containers.index, container.N and blobs named by GUID). One save per slot and content."""
     reader, saves, seen = _Reader(z), [], set()

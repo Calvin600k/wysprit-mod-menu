@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Collectibles of the 100% checklist, second pass: the two keyed tables of section e4fcc5fa (Save Garage feature module).
+"""Collectibles of the 100% checklist, second pass: the two keyed tables of section e4fcc5fa (Wysprit Mod Menu feature module).
 
 Same interface as collectibles.py (read(b) -> dict, apply(b, choice) -> (bytes, log)); research_notes/
 checklist-collectibles2.md has the evidence in full and the PS5 test plan.
@@ -142,7 +142,7 @@ KENTON (read)
               ($7,100 owner, $7,700 VIC). The 1,000 test edit (fenced.doubloons = 1000) kept the line at 0.0 after the
               game's re-save, so the sale counter alone does not complete a set.
 
-THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Save Garage 1.50.0, PS5)
+THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Wysprit Mod Menu 1.50.0, PS5)
   After the Completion tab's WAiNK pick (scantargets: all 146 keys -> (save time, 5)) on a save where Wyman's Classic
   Car Collection had paid out the '67 Transgressor and waited on the '70 Riata's parts, the Riata wrecks were gone from
   Key Lento, Southwind and Shoeless Keys, WAiNK offered no scan, and the chain never moved again: Wyman's shells are

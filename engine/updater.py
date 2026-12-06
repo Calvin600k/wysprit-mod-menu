@@ -1,10 +1,10 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Save Garage's updater. It finds a newer release on GitHub, makes sure it is one the maintainer signed, and stages it
-in the data folder; engine/bootstrap.py installs it the next time Save Garage starts. README.md, "Updates", says the
+"""Wysprit Mod Menu's updater. It finds a newer release on GitHub, makes sure it is one the maintainer signed, and stages it
+in the data folder; engine/bootstrap.py installs it the next time Wysprit Mod Menu starts. README.md, "Updates", says the
 same for users.
 
 A check is one plain GET of https://api.github.com/repos/NotHGM/save-garage/releases/latest: no token, no cookies,
-nothing about the user, the PS5 or the saves, a fixed User-Agent, short timeouts and the proxy the rest of Save Garage
+nothing about the user, the PS5 or the saves, a fixed User-Agent, short timeouts and the proxy the rest of Wysprit Mod Menu
 uses. Drafts, prereleases and anything not newer than this version are ignored, so nothing is ever downgraded. For a
 newer version it downloads SHA256SUMS.txt and SHA256SUMS.txt.sig from that release and checks the Ed25519 signature
 with PUBLIC_KEY below (pure Python, engine/ed25519.py); every file name in the signed list must carry the new version.
@@ -51,7 +51,7 @@ if os.name == 'nt':
 else:
     import fcntl
 
-REPO = 'NotHGM/save-garage'
+REPO = 'Calvin600k/wysprit-mod-menu'   # Wysprit Mod Menu's own releases
 # The public half of the release key (Ed25519, raw 32 bytes), fingerprint
 # SHA256:869f51ec785be3965a30092c9f9efab9a553096f3d6e95ed585ab691ab325e0a (the SHA-256 of these bytes). Only a
 # SHA256SUMS.txt signed with its private key is ever installed. The private key is kept by the maintainer, outside every
@@ -69,10 +69,10 @@ ASSET_LIMIT = 100 << 20                 # the largest download accepted (the Win
 MAX_FILES, MAX_FILE, MAX_TOTAL = 20000, 150 << 20, 400 << 20      # what an archive may unpack to
 ASSETS = {'windows': 'SaveGarage-{v}-windows-x64.zip', 'macos': 'SaveGarage-{v}-macos.zip',
           'linux': 'SaveGarage-{v}-linux-x64.tar.gz'}
-LAUNCHERS = {'windows': 'Start Save Garage.bat', 'macos': 'Start Save Garage.command'}
+LAUNCHERS = {'windows': 'Start Wysprit Mod Menu.bat', 'macos': 'Start Wysprit Mod Menu.command'}
 # The desktop app's program, which takes the launcher's place in its folder. Such a folder holds the program and app/
 # only: an update installs app/ as usual, never replaces the program, and leaves the zip's launcher and README.txt out.
-SHELLS = {'windows': 'Save Garage.exe'}
+SHELLS = {'windows': 'Wysprit Mod Menu.exe'}
 TOP = 'SaveGarage'                      # the one folder every release archive holds
 TRIAL_ENV = 'SAVEGARAGE_UPDATE_TRIAL'   # set by bootstrap.py for the first start of a new version it installed
 CHOSEN_ENV = 'SAVEGARAGE_UPDATE_CHOSEN' # set by restart_process: the version the user chose to install (bootstrap.py)
@@ -122,7 +122,7 @@ def notes_url(version):
 
 # ---------------------------------------------------------------- where things are
 def data_dir(root, desktop, platform=None):
-    """Save Garage's data folder, as engine/app.py works it out."""
+    """Wysprit Mod Menu's data folder, as engine/app.py works it out."""
     platform = platform or PLATFORM
     if not desktop:
         return Path(root) / 'data'
@@ -402,11 +402,11 @@ class FileLock:
             f.close()
 
 
-RUN_LOCK = {'lock': None}               # this process's "Save Garage is running" lock (installable builds only)
+RUN_LOCK = {'lock': None}               # this process's "Wysprit Mod Menu is running" lock (installable builds only)
 
 
 def hold_run_lock(update_dir):
-    """Mark this process as a running Save Garage until it ends, so no other start installs under it."""
+    """Mark this process as a running Wysprit Mod Menu until it ends, so no other start installs under it."""
     if RUN_LOCK['lock'] is None:
         lk = FileLock(Path(update_dir) / 'run' / ('%d.lock' % os.getpid()))
         try:
@@ -423,7 +423,7 @@ def release_run_lock():
 
 
 def others_running(update_dir):
-    """Whether another Save Garage that uses this data folder is running (it holds its lock in <data>/update/run)."""
+    """Whether another Wysprit Mod Menu that uses this data folder is running (it holds its lock in <data>/update/run)."""
     me = '%d.lock' % os.getpid()
     for f in sorted((Path(update_dir) / 'run').glob('*.lock')):
         if f.name == me and RUN_LOCK['lock'] is not None:
@@ -436,7 +436,7 @@ def others_running(update_dir):
             return True
         lk.release()
         try:
-            f.unlink()                  # left by a Save Garage that has ended
+            f.unlink()                  # left by a Wysprit Mod Menu that has ended
         except OSError:
             pass
     return False
@@ -1143,7 +1143,7 @@ def restart_command():
 
 
 def restart_process(chosen=None):
-    """Start Save Garage again (POST /api/update/restart): the bootstrap of the new process installs the staged update.
+    """Start Wysprit Mod Menu again (POST /api/update/restart): the bootstrap of the new process installs the staged update.
     chosen: the version the user chose to install, which it installs even with automatic updates off (CHOSEN_ENV).
     The page stays open, so no new browser tab. Does not return."""
     for s in (sys.stdout, sys.stderr):

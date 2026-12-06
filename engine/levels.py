@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Lucia's and Jason's strength, cardio and focus levels (Save Garage feature module, shown on the World tab).
+"""Lucia's and Jason's strength, cardio and focus levels (Wysprit Mod Menu feature module, shown on the World tab).
 
 The names are the game's own: its text has "Strength Leveled Up", "Cardio Leveled Up" and "Focus Leveled Up".
 
@@ -18,7 +18,7 @@ WHAT IT CHANGES (each value is replaced in place after its old token is checked;
     them stay as the game wrote them.
   * The same record's $0x98a91935, strength progress in quarter levels: the strength level is floor(value / 4) in every
     game-written record (0, 4, 8, 16, and 1 at level 0). When strength is set and the value is outside the new level,
-    it becomes 4 x the level, the start of it (an older Save Garage edit left 0 at level 4).
+    it becomes 4 x the level, the start of it (an older Wysprit Mod Menu edit left 0 at level 4).
   * Stats section 0635cbd9: currentlevel.muscle, currentlevel.cardio and currentlevel.focus for charlucia and charjason.
     For cardio and focus numlevelups is set too, so that currentlevel = numlevelups - numleveldowns, as it is in every
     save of the owner's two playthroughs. The game doesn't keep that as a rule (in the 100% save cardio went up 5 and 4
@@ -41,7 +41,7 @@ EVIDENCE (dev_scratch/check_levels_module.py: the 22 distinct game saves of the 
     others are edits (the mega save's two at 12 for level 4, and Save Garage's own level edit before it wrote this).
 
 JASON'S STRENGTH STOPS AT 3 (level 4 on the page)
-  A player who set Jason's strength to 4 (level 5) with Save Garage reported it stuck there in the game: low muscle on
+  A player who set Jason's strength to 4 (level 5) with Wysprit Mod Menu reported it stuck there in the game: low muscle on
   the body, small bugs at the gym, and no way back down to level 4 (Discord, Jonaaa20). No game-written save shows
   Jason reaching 4 through the gym, so the rest of what the game writes with it isn't known: the record's other
   fields ($0x9e5680ec, $0x62d12a89, the float $0xd8540c1f) follow no pattern with the level across the research saves,
@@ -51,7 +51,7 @@ JASON'S STRENGTH STOPS AT 3 (level 4 on the page)
   game's own gym work takes him to the top (the Personal Best trophy then comes from the game too).
 
 LUCIA'S MUSCLE LOOK (research only, 1.50.0; nothing here writes it)
-  Report: strength maxed with Save Garage, Jason looks muscular, Lucia doesn't. No Lucia-only muscle or weight value was
+  Report: strength maxed with Wysprit Mod Menu, Jason looks muscular, Lucia doesn't. No Lucia-only muscle or weight value was
   found: her ScriptCharacterPhysique record has the same fields as Jason's and this module writes the same ones for
   both; $0xd8540c1f (-50 to 53, often equal for both) doesn't follow strength and is most likely the Fitness app's
   calorie balance; PlayerAppearance (base record 3db5f65a) holds only kits; the stats keep only the level counters.
@@ -126,7 +126,7 @@ LEVEL = {'muscle': '$0x2c4379f2', 'cardio': '$0x381bd0ae', 'focus': '$0xd3de8c6b
 POINTS = {'muscle': '$0x6d5fdcac', 'cardio': '$0xbbacaf36', 'focus': '$0x168792d9'}
 PROGRESS = '$0x98a91935'                             # strength progress in quarter levels (level = floor(value / 4))
 LEVEL_MAX = {'muscle': 4, 'cardio': 3, 'focus': 3}   # counted from 0: five strength levels, four of cardio and focus
-# what Save Garage writes, per character: Jason's strength stops at 3 (JASON'S STRENGTH STOPS AT 3 above)
+# what Wysprit Mod Menu writes, per character: Jason's strength stops at 3 (JASON'S STRENGTH STOPS AT 3 above)
 CHAR_MAX = {'lucia': dict(LEVEL_MAX), 'jason': dict(LEVEL_MAX, muscle=3)}
 LABEL = {'muscle': 'Strength', 'cardio': 'Cardio', 'focus': 'Focus'}
 KEEP_COUNTS = ('cardio', 'focus', 'weight')          # currentlevel = numlevelups - numleveldowns
@@ -199,7 +199,7 @@ def read(b):
                          'max': CHAR_MAX[who][a]}
             prog = ph[who]['muscle']['progress'][1]
             lv['muscle'].update(progress=prog, progressConsistent=prog // 4 == lv['muscle']['value'])
-            for a in ATTRS:                               # past what Save Garage writes: the repair takes it back
+            for a in ATTRS:                               # past what Wysprit Mod Menu writes: the repair takes it back
                 top, x = CHAR_MAX[who][a], lv[a]
                 x['stuck'] = x['value'] > top or (x['stat'] or 0) > top or (a == 'muscle' and prog // 4 > top)
         weight = None
@@ -213,7 +213,7 @@ def read(b):
 
 
 def _repair_choice(chars):
-    """The choice that takes every level past what Save Garage writes back to its top, or None."""
+    """The choice that takes every level past what Wysprit Mod Menu writes back to its top, or None."""
     out = {}
     for ch in chars:
         for a, x in ch['levels'].items():
@@ -323,7 +323,7 @@ def apply(b, choice):
 
 
 def repair(b):
-    """-> (new bytes, log): a level past what Save Garage writes (Jason's strength above 3, in either copy or in the
+    """-> (new bytes, log): a level past what Wysprit Mod Menu writes (Jason's strength above 3, in either copy or in the
     progress) goes back to the top it writes, as choosing that level does. A save with nothing to repair comes back
     as it was, with an empty log, so a second run changes nothing."""
     choice = read(b)

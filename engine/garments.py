@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Notes on garments, as data (Save Garage feature module, GET /api/garments). READ ONLY: nothing here reads or writes a
+"""Notes on garments, as data (Wysprit Mod Menu feature module, GET /api/garments). READ ONLY: nothing here reads or writes a
 save, and nothing here is evidence for what the editors write. The names found by hashing (garmentdata.FOUND) and the
 notes below are for people to read; they are deliberately kept out of itemcatalog, outfitdata.NAMES, equip.EXTRA_NAMES
 and equip.NAMED_SLOT, which decide what may be written.

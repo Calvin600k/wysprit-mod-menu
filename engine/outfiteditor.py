@@ -1,9 +1,9 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The Custom Outfit Editor (Save Garage feature module, the Wardrobe and gear section's "Outfit editor" part,
+"""The Custom Outfit Editor (Wysprit Mod Menu feature module, the Wardrobe and gear section's "Outfit editor" part,
 experimental): read what each character wears and holds in its 11 saved-outfit slots, and rewrite one or more of those
 slots with a chosen list of garments, a name label and the flag.
 
-TESTED ON A PS5 (Discord, 5 Dec 2026, Save Garage 1.50.0): PxrpXO added a police belt and gloves to Lucia's bunny
+TESTED ON A PS5 (Discord, 5 Dec 2026, Wysprit Mod Menu 1.50.0): PxrpXO added a police belt and gloves to Lucia's bunny
 pyjamas (Overnight Charges) with the editor and wore the outfit in the game (photo of the TV): "that fit is just default
 pyjamas outfit that was added last update, but i added police belt and gloves", "all within save garages app". Which
 belt and gloves isn't known: if they were the police duty belt ccffceef and the black gloves e91b96f1, an unowned

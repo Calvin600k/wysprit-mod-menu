@@ -51935,7 +51935,7 @@ def own(lang, h, words):
 
 def names(lang):
     """{item hash: name in this language} for the page: the game's text where it has the item, else Save Garage's own
-    descriptive name translated (garmentnames.LABELS); {} for English or a language Save Garage doesn't know."""
+    descriptive name translated (garmentnames.LABELS); {} for English or a language Wysprit Mod Menu doesn't know."""
     import garmentnames
     if lang not in LANGS:
         return {}
