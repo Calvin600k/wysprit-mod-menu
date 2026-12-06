@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,8 +68,15 @@ def main():
         os.symlink('/Applications', stage / 'Applications')
         dmg = REL / f'{SLUG}-{VERSION}-macos-{arch}.dmg'
         dmg.unlink(missing_ok=True)
-        subprocess.run(['hdiutil', 'create', '-volname', NAME, '-srcfolder', str(stage), '-ov', '-format', 'UDZO', str(dmg)],
-                       check=True)
+        for attempt in range(1, 6):   # hdiutil sometimes fails with "Resource busy" on CI runners: wait and try again
+            r = subprocess.run(['hdiutil', 'create', '-volname', NAME, '-srcfolder', str(stage), '-ov', '-format', 'UDZO',
+                                str(dmg)])
+            if r.returncode == 0:
+                break
+            if attempt == 5:
+                raise SystemExit('hdiutil create failed 5 times')
+            print(f'hdiutil create failed (try {attempt}), retrying', flush=True)
+            time.sleep(5 * attempt)
         print('Built', dmg)
     elif win:
         z = REL / f'{SLUG}-{VERSION}-windows-x64-portable'
