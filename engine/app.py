@@ -35,7 +35,7 @@ elif os.name == 'nt':
     GT_DIR = Path(os.environ.get('APPDATA', '')) / 'garlic-transfer'
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
-VERSION = '1.52.1'
+VERSION = '1.52.2'
 PORT = int(os.environ.get('SAVEGARAGE_PORT', '7283'))          # 7283 spells SAVE on a phone keypad
 # The UI listens on this computer only unless SAVEGARAGE_HOST says otherwise. SAVEGARAGE_ALLOW lists the client
 # networks that may use the UI and API (default: this computer). The Host and Origin checks below also accept
@@ -5567,6 +5567,41 @@ def open_browser(url):
 BROWSER_ENV = threading.Lock()
 
 
+def run_window(webview, srv, url):
+    """Wysprit Mod Menu: show the page in the app's own window (pywebview: WebKit on macOS, WebView2 on Windows) while
+    the service runs in a thread. Closing the window quits the app. Returns False when no window could open, so the
+    caller falls back to the browser."""
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    UPDATER.start()
+    try:
+        webview.settings['ALLOW_DOWNLOADS'] = True
+        webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True
+    except Exception:  # noqa: BLE001 - older pywebview
+        pass
+    try:
+        win = webview.create_window('Wysprit Mod Menu', url, width=1320, height=880, min_size=(960, 640),
+                                    background_color='#0C0E15')
+        threading.Thread(target=lambda: (RESTART.wait(), win.destroy()), daemon=True).start()   # Restart now closes it
+        webview.start(private_mode=False)
+    except Exception as e:  # noqa: BLE001
+        print('No app window (%s): opening the browser instead' % e, flush=True)
+        threading.Thread(target=idle_watch, daemon=True).start()    # as a browser build: quit when the page is gone
+        open_browser(url)
+        RESTART.wait()            # the service keeps running in its thread until Quit or Restart
+        srv.shutdown()
+        if RESTART.is_set():
+            updater.restart_process(chosen=UPDATER.chosen)
+        return True
+    try:
+        srv.shutdown()
+    finally:
+        kill_proc()
+        cleanup_session_pairings()
+    if RESTART.is_set():
+        updater.restart_process(chosen=UPDATER.chosen)
+    os._exit(0)
+
+
 def main():
     url = 'http://%s:%d' % (BIND if BIND not in ('', '0.0.0.0') else '127.0.0.1', PORT)
     open_ui = (DESKTOP or '--open' in sys.argv) and not os.environ.get('SAVEGARAGE_NO_BROWSER')
@@ -5581,11 +5616,20 @@ def main():
     print('Wysprit Mod Menu running: ' + url, flush=True)
     if DEV_KEY:
         print('Using the worker key in %s (development and tests only).' % garlic.DEV_KEY_ENV, flush=True)
+    webview = None
+    if open_ui and DESKTOP and not os.environ.get('WYSPRIT_BROWSER'):   # Wysprit: its own window when pywebview is bundled
+        try:
+            import webview
+        except Exception:  # noqa: BLE001 - not bundled or no web engine: fall back to the browser
+            webview = None
     if os.environ.get('SAVEGARAGE_LIFELINE') == 'stdin':   # a desktop app owns this service: it ends with the app
         threading.Thread(target=lifeline_watch, daemon=True).start()
-    elif DESKTOP and (MAC or os.name == 'nt'):     # desktop builds: quit when the page has been gone a while
+    elif DESKTOP and (MAC or os.name == 'nt') and webview is None:   # browser builds: quit when the page has been gone a while
         threading.Thread(target=idle_watch, daemon=True).start()
-    if open_ui:
+    if webview is not None:
+        if run_window(webview, srv, url):
+            return
+    elif open_ui:
         open_browser(url)
     UPDATER.start()
     srv.serve_forever()

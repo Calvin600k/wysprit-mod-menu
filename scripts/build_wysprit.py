@@ -4,7 +4,7 @@
 
 macOS: build_out/dist/Wysprit Mod Menu.app and build_out/release/WyspritModMenu-<version>-macos-<arch>.dmg
 Windows: build_out/dist/WyspritModMenu/ (scripts/wysprit_installer.iss then makes the installer)
-Needs: pip install -r requirements.txt pyinstaller
+Needs: pip install -r requirements.txt pyinstaller pywebview
 """
 import os
 import platform
@@ -47,6 +47,20 @@ def main():
     if (ROOT / 'engine' / 'xbox_cloud').is_dir():
         args += ['--collect-submodules', 'xbox_cloud']
     args += ['--collect-all', 'cryptography', '--collect-all', 'psutil']
+    try:                       # the app's own window (pywebview); without it the build opens the browser
+        import webview  # noqa: F401
+        args += ['--collect-all', 'webview']
+        if win:                # WebView2 through pythonnet: its runtime and loader must ship too
+            for mod in ('clr_loader', 'pythonnet', 'clr'):
+                try:
+                    __import__(mod)
+                    args += ['--collect-all', mod]
+                except ImportError:
+                    pass
+        window = True
+    except ImportError:
+        window = False
+        print('pywebview is not installed: this build opens in the browser', flush=True)
     if mac:
         args += ['--osx-bundle-identifier', 'io.github.wysprit.modmenu']
     subprocess.run(args, check=True)
@@ -55,10 +69,13 @@ def main():
     if mac:
         app = DIST / f'{NAME}.app'
         plist = app / 'Contents' / 'Info.plist'
-        for k, t, v in (('LSUIElement', '-bool', 'true'),
+        for k, t, v in (('LSUIElement', '-bool', 'false' if window else 'true'),   # a window app shows in the Dock
                         ('NSLocalNetworkUsageDescription', '-string', 'Finds your PS5 and moves your save over your home network.'),
                         ('CFBundleShortVersionString', '-string', VERSION), ('CFBundleVersion', '-string', VERSION)):
             subprocess.run(['plutil', '-replace', k, t, v, str(plist)], check=True)
+        # the window loads the app's page from 127.0.0.1: App Transport Security must allow local networking
+        subprocess.run(['plutil', '-replace', 'NSAppTransportSecurity', '-json', '{"NSAllowsLocalNetworking": true}', str(plist)],
+                       check=True)
         subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(app)], check=True)
         arch = {'arm64': 'apple-silicon', 'x86_64': 'intel'}[platform.machine()]
         stage = ROOT / 'build_out' / 'dmg'
